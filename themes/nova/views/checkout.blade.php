@@ -49,7 +49,7 @@
             @foreach ($lines as $line)
                 <div class="summary-row">
                     <span>{{ $line->title() }}<br><span class="muted" style="font-size:.82rem">{{ $line->summary() }}</span>@foreach ($line->addons as $addon)<br><span class="muted" style="font-size:.82rem">+ {{ $addon['name'] }}</span>@endforeach @foreach ($line->resources as $resource)<br><span class="muted" style="font-size:.82rem">+ <bdi>{{ $resource['text'] }}</bdi></span>@endforeach</span>
-                    <span class="num">{{ money($line->dueToday(), $currency) }}</span>
+                    <span class="num">{{ money($line->subtotal(), $currency) }}</span>
                 </div>
             @endforeach
             @if ($discount)
