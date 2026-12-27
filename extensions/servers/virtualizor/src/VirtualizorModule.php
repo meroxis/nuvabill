@@ -441,7 +441,7 @@ class VirtualizorModule extends Module implements ChecksClientAccess, HasClientP
         $failed = null;
 
         try {
-            $info = $this->admin()->vpsInfo($server, $vpsId);
+            $info = $this->admin()->vpsInfo($server, $vpsId, forPage: true);
         } catch (RuntimeException $exception) {
             $info = [];
             $failed = $exception;
@@ -450,9 +450,11 @@ class VirtualizorModule extends Module implements ChecksClientAccess, HasClientP
         $login = $this->signIn()->offersSignIn($service, $info) ? __('Open Virtualizor panel') : null;
 
         try {
-            $status = $this->admin()->vpsStatus($server, $vpsId);
+            $status = $this->admin()->vpsStatus($server, $vpsId, forPage: true);
         } catch (RuntimeException $exception) {
             if ($failed !== null) {
+                $this->admin()->leaveAlone($server, $failed, $exception);
+
                 throw $failed;
             }
 
@@ -491,9 +493,9 @@ class VirtualizorModule extends Module implements ChecksClientAccess, HasClientP
     public function clientPanelState(Service $service): string
     {
         $vpsId = $this->vpsId($service);
-        $state = AdminApi::state($this->admin()->vpsStatus($service->server, $vpsId)['status'] ?? null);
+        $state = AdminApi::state($this->admin()->vpsStatus($service->server, $vpsId, forPage: true)['status'] ?? null);
 
-        if ($state === 'unknown' && (int) ($this->admin()->vpsInfo($service->server, $vpsId)['suspended'] ?? 0) === 1) {
+        if ($state === 'unknown' && (int) ($this->admin()->vpsInfo($service->server, $vpsId, forPage: true)['suspended'] ?? 0) === 1) {
             $state = 'suspended';
         }
 
