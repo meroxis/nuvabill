@@ -3,6 +3,7 @@
 namespace App\Tickets;
 
 use App\Support\Demo;
+use DateTimeInterface;
 use DirectoryTree\ImapEngine\Connection\Tokens\Literal;
 use DirectoryTree\ImapEngine\Connection\Tokens\QuotedString;
 use DirectoryTree\ImapEngine\Exceptions\ImapCommandException;
@@ -75,6 +76,14 @@ class Mailbox
         sort($uids);
 
         return array_slice($uids, 0, $limit);
+    }
+
+    /**
+     * The oldest email its sender dated this day or later, or null when there is none.
+     */
+    public function firstSentSince(DateTimeInterface $day): ?int
+    {
+        return $this->inbox()->messages()->sentSince($day)->uids()->min();
     }
 
     public function size(int $uid): int

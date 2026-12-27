@@ -198,6 +198,8 @@ class ClientPrivacy
                     'date' => $date($reply->created_at),
                 ])->all()] : []),
             ])->all(),
+            'ticket_emails' => ! $support ? null : TicketEmail::query()->where('client_id', $client->id)->orderBy('id')->get()
+                ->map(fn (TicketEmail $email): array => ['from' => $email->from_address, 'subject' => $email->subject, 'result' => $email->reason ?? $email->result, 'date' => $date($email->created_at)])->all(),
             'saved_payment_methods' => ! $billing ? null : $client->paymentMethods->map(fn (PaymentMethod $method): array => [
                 'name' => $method->label(),
                 'expires' => $method->expiry(),
@@ -302,7 +304,7 @@ class ClientPrivacy
             DB::table('chat_links')->where('client_id', $client->id)->delete();
 
             // The log of emails read from the support mailbox.
-            TicketEmail::query()->where('from_address', $client->email)->orWhereIn('ticket_id', $ticketIds)->delete();
+            TicketEmail::query()->where('client_id', $client->id)->orWhere('from_address', $client->email)->orWhereIn('ticket_id', $ticketIds)->delete();
 
             foreach ($ticketIds as $ticketId) {
                 TicketReply::query()->where('ticket_id', $ticketId)->delete();

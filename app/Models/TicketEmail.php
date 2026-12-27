@@ -17,7 +17,7 @@ class TicketEmail extends Model
 
     public const SKIPPED = 'skipped';
 
-    protected $fillable = ['fingerprint', 'from_address', 'subject', 'result', 'reason', 'ticket_id'];
+    protected $fillable = ['fingerprint', 'from_address', 'subject', 'result', 'reason', 'ticket_id', 'client_id'];
 
     /**
      * @return BelongsTo<Ticket, $this>

@@ -12,6 +12,7 @@ use App\Models\TicketEmail;
 use App\Support\Locales;
 use App\Support\Settings;
 use App\Support\TicketDesk;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\RateLimiter;
@@ -122,9 +123,10 @@ class MailIntake
         $last = (int) setting('tickets.mail_last_uid');
 
         // The mail server numbered its emails anew, for example after a move. The old numbers say
-        // nothing now, so the newest emails are looked at again: those already read are known.
+        // nothing now, so all emails since the last good run are looked at again: those already read
+        // are known.
         if ((int) setting('tickets.mail_validity') !== $inbox['validity']) {
-            $last = max(0, $inbox['last'] - self::EMAILS_PER_RUN);
+            $last = $this->lastBeforeRenumbering($inbox['last']);
             $this->settings->setMany(['tickets.mail_validity' => $inbox['validity'], 'tickets.mail_last_uid' => $last]);
         }
 
@@ -146,6 +148,24 @@ class MailIntake
         }
 
         return $read;
+    }
+
+    /**
+     * Where to go on in a mailbox with new numbers. By the date the sender wrote, because a moved
+     * email can count as received today. A day is added, for clocks and time zones that differ.
+     */
+    private function lastBeforeRenumbering(int $newest): int
+    {
+        $status = self::status();
+        $time = $status['failing_since'] ?? $status['checked_at'] ?? TicketEmail::query()->latest('id')->first()?->created_at?->getTimestamp();
+
+        if ($time === null) {
+            return max(0, $newest - self::EMAILS_PER_RUN);
+        }
+
+        $first = $this->mailbox->firstSentSince(Carbon::createFromTimestamp($time)->subDay());
+
+        return $first === null ? $newest : $first - 1;
     }
 
     /**
@@ -187,7 +207,8 @@ class MailIntake
     {
         $email = new InboundEmail($source);
         $from = $email->from();
-        $skip = fn (string $reason, ?string $fingerprint = null): TicketEmail => $this->log($fingerprint ?? $email->fingerprint(), $from, $email->subject(), TicketEmail::SKIPPED, $reason);
+        $client = $from === null ? null : $this->client($from);
+        $skip = fn (string $reason, ?string $fingerprint = null): TicketEmail => $this->log($fingerprint ?? $email->fingerprint(), $from, $email->subject(), TicketEmail::SKIPPED, $reason, $client);
 
         if (TicketEmail::query()->where('fingerprint', $email->fingerprint())->exists()) {
             return null;
@@ -204,8 +225,6 @@ class MailIntake
         if ($email->isAutomatic()) {
             return $skip('automatic');
         }
-
-        $client = $this->client($from);
 
         if ($client === null && Admin::query()->where('email', $from)->exists()) {
             return $skip('own');
@@ -272,7 +291,7 @@ class MailIntake
             }
 
             // Logged first, so an error further on never makes the same email count twice.
-            $log = $this->log($fingerprint, $email->from(), $email->subject(), $ticket === null ? TicketEmail::OPENED : TicketEmail::REPLIED, null);
+            $log = $this->log($fingerprint, $email->from(), $email->subject(), $ticket === null ? TicketEmail::OPENED : TicketEmail::REPLIED, null, $client);
 
             try {
                 if ($ticket !== null) {
@@ -372,9 +391,9 @@ class MailIntake
         ]), automatic: true);
     }
 
-    private function log(string $fingerprint, ?string $from, ?string $subject, string $result, ?string $reason): TicketEmail
+    private function log(string $fingerprint, ?string $from, ?string $subject, string $result, ?string $reason, ?Client $client = null): TicketEmail
     {
-        return TicketEmail::query()->firstOrCreate(['fingerprint' => $fingerprint], ['from_address' => $from, 'subject' => $subject, 'result' => $result, 'reason' => $reason]);
+        return TicketEmail::query()->firstOrCreate(['fingerprint' => $fingerprint], ['from_address' => $from, 'subject' => $subject, 'result' => $result, 'reason' => $reason, 'client_id' => $client?->id]);
     }
 
     private static function remember(?string $error): void

@@ -15,6 +15,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Number;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -175,6 +176,21 @@ class Attachments
             ->sum('size');
 
         return max(0, self::CLIENT_BYTES_PER_DAY - $used);
+    }
+
+    /**
+     * Check the daily limit again just before saving, with the client locked, so that many messages
+     * sent at once cannot pass it together. Call inside a database transaction.
+     *
+     * @param  list<array{name: string, path: string}>  $files
+     */
+    public static function holdDailyLimit(Client $client, array $files): void
+    {
+        Client::query()->whereKey($client->getKey())->lockForUpdate()->first();
+
+        if (array_sum(array_map(fn (array $file): int => (int) @filesize($file['path']), $files)) > self::bytesLeftToday($client)) {
+            throw ValidationException::withMessages(['files' => __('You sent many files today. Please try again tomorrow.')]);
+        }
     }
 
     /**
