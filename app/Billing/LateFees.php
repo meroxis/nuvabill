@@ -81,17 +81,17 @@ class LateFees
     }
 
     /**
-     * Take the late fee off an unpaid invoice. When what was paid already covers the rest, the
-     * invoice becomes paid. Returns false when there is no fee to take off, or a payment for the
+     * Take one late fee off an unpaid invoice; automations may have added others, which stay. When what was paid already covers the rest, the
+     * invoice becomes paid. Returns false when there is no such fee to take off, or a payment for the
      * whole amount may be on its way.
      */
-    public function remove(Invoice $invoice): bool
+    public function remove(Invoice $invoice, int $itemId): bool
     {
-        $removed = DB::transaction(function () use ($invoice): bool {
+        $removed = DB::transaction(function () use ($invoice, $itemId): bool {
             $locked = Invoice::query()->lockForUpdate()->findOrFail($invoice->id);
 
             if ($locked->status !== InvoiceStatus::Unpaid || $locked->autopay_pending !== null
-                || $locked->items()->where('type', AddFee::ITEM_TYPE)->delete() === 0) {
+                || $locked->items()->whereKey($itemId)->where('type', AddFee::ITEM_TYPE)->delete() === 0) {
                 return false;
             }
 
@@ -140,6 +140,11 @@ class LateFees
 
             // A payment for the amount before the fee may still arrive: the next run looks again.
             if (! $locked->isPayable() || $locked->late_fee_at !== null || PaymentUnderway::on($locked)) {
+                return 0;
+            }
+
+            // An automation may have added its fee since this invoice was picked.
+            if ($locked->items()->where('type', AddFee::ITEM_TYPE)->exists()) {
                 return 0;
             }
 

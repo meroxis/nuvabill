@@ -278,15 +278,15 @@ class InvoiceController extends Controller
     }
 
     /**
-     * Take the late fee off, for example after the client called about it.
+     * Take one late fee off, for example after the client called about it.
      */
-    public function removeLateFee(Invoice $invoice, LateFees $lateFees): RedirectResponse
+    public function removeLateFee(Invoice $invoice, int $item, LateFees $lateFees): RedirectResponse
     {
         if ($invoice->autopay_pending !== null) {
             return back()->with('error', __('A payment for this invoice is still being checked. Try again when it is finished.'));
         }
 
-        return $lateFees->remove($invoice)
+        return $lateFees->remove($invoice, $item)
             ? back()->with('status', __('Late fee removed. It is not added to this invoice again.'))
             : back()->with('error', __('This invoice has no late fee to remove.'));
     }

@@ -8,6 +8,7 @@ use App\Enums\InvoiceStatus;
 use App\Models\Invoice;
 use App\Support\Activity;
 use App\Support\Money;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Add a fee to an unpaid invoice, for example a late fee: a percentage of the total or a fixed
@@ -87,8 +88,19 @@ class AddFee extends Step
     public function run(Context $context, array $config): string
     {
         $invoice = $context->invoice() ?? throw new StepFailed(__('This step only works on invoices.'));
+
+        // Locked the way a payment and the late fee setting lock it, so two fees never land together.
+        $result = DB::transaction(fn (): string => $this->add(Invoice::query()->lockForUpdate()->findOrFail($invoice->id), $config));
         $invoice->refresh();
 
+        return $result;
+    }
+
+    /**
+     * @param  array<string, mixed>  $config
+     */
+    private function add(Invoice $invoice, array $config): string
+    {
         if ($invoice->status !== InvoiceStatus::Unpaid) {
             return __('Nothing added: the invoice is already paid or cancelled.');
         }

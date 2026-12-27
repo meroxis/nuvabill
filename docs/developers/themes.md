@@ -373,7 +373,7 @@ Fields:
 | `domain_action` | Optional. `register`, `transfer`, `own` or `none`. If left out, it is `own` when a domain is sent, otherwise `none`. |
 | `domain` | Optional. A domain like `acme.com`, at most 190 characters. |
 | `epp_code` | Optional. At most 128 characters. Needed when placing a transfer for a TLD that asks for one. |
-| `coupon` | Optional. At most 40 characters. |
+| `coupon` | Optional. At most 40 characters. If the field is left out, the coupon already in the client's cart counts. Send it empty for a price without a coupon. |
 | `fields[key]` | Optional (0.7.0+). Server module order fields, at most 20. |
 | `secret_fields[key]` | Optional (0.7.0+). Secret server module order fields (for example a root password), at most 20. |
 | `country` | Optional. Two letters, for tax. |
@@ -426,7 +426,7 @@ Reply:
 public function firstQuote(int $productId, string $billingCycle, ?string $coupon = null): ?array
 ```
 
-It returns the same array as the quote reply, or `null` when that choice cannot be ordered. It prices the product alone: no add-ons, no domain, and resource sliders at their first steps. A short version of what Swift does:
+It returns the same array as the quote reply, or `null` when that choice cannot be ordered. It prices the product alone: no add-ons, no domain, and resource sliders at their first steps. Without `$coupon`, the coupon already in the cart counts. A short version of what Swift does:
 
 ```blade
 @php

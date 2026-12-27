@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Admin;
+use App\Models\Coupon;
 use App\Models\Product;
 use App\Models\TaxRule;
 use App\Models\TldPrice;
@@ -53,6 +54,25 @@ class ProductPageTotalTest extends TestCase
         // Prices that already include tax, and clients who pay none, see the plain price.
         $this->setSettings(['tax.inclusive' => true]);
         $this->get(route('cart.show'))->assertSee('Business renews at $8.99 monthly')->assertDontSee('with tax');
+    }
+
+    public function test_the_coupon_already_in_the_cart_is_in_the_total(): void
+    {
+        $this->setSettings(['billing.currency' => 'USD']);
+        Coupon::factory()->create(['code' => 'WELCOME20', 'value' => 20]);
+        $product = Product::factory()->priced(1000)->withoutDomain()->create();
+        $order = ['product_id' => $product->id, 'billing_cycle' => 'monthly'];
+        $this->get($this->url($product))->assertSee('x-text="total()">$10.00<', false);
+
+        $this->post(route('cart.coupon'), ['code' => 'welcome20'])->assertSessionHasNoErrors();
+
+        $this->get($this->url($product))->assertSee('x-text="total()">$8.00<', false)->assertSee('-$2.00');
+        $this->postJson(route('store.api.quote'), $order)->assertOk()->assertJsonPath('total', 800)->assertJsonPath('coupon.code', 'WELCOME20');
+        // An order form with its own coupon field says so when the client takes the coupon off.
+        $this->postJson(route('store.api.quote'), $order + ['coupon' => ''])->assertOk()->assertJsonPath('total', 1000);
+
+        $this->post(route('cart.store'), $order);
+        $this->get(route('cart.show'))->assertSee('$8.00');
     }
 
     public function test_a_sold_out_plan_shows_no_total(): void
