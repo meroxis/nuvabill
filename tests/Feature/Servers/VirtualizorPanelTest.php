@@ -397,6 +397,24 @@ class VirtualizorPanelTest extends TestCase
         $this->assertCount(3, $this->sent('vpsmanage'));
     }
 
+    public function test_a_server_that_does_not_answer_is_left_alone_for_a_minute_by_client_pages(): void
+    {
+        $down = fn () => throw new ConnectionException('cURL error 28: Connection timed out');
+        $this->fakeVirtualizor(['vpsmanage' => $down, 'vps' => $down, 'status' => $down]);
+        $asked = fn (): int => count($this->sent('vps')) + count($this->sent('status'));
+
+        $this->get(route('client.services.show', $this->service))->assertOk();
+        $this->assertSame(2, $asked(), 'Both reads are tried once, then the page opens without the live state.');
+
+        $this->get(route('client.services.show', $this->service))->assertOk();
+        $this->getJson(route('client.services.panel-status', $this->service))->assertOk()->assertExactJson(['state' => 'unknown']);
+        $this->assertSame(2, $asked());
+
+        $this->travel(61)->seconds();
+        $this->get(route('client.services.show', $this->service))->assertOk();
+        $this->assertSame(4, $asked());
+    }
+
     public function test_an_answer_for_a_vps_with_another_uuid_is_refused(): void
     {
         $this->read('overview')->assertOk();

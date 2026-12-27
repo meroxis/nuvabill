@@ -21,6 +21,7 @@ final readonly class CartLine
      * @param  int  $discount  Coupon discount on this line, in minor units. It only ever comes off the product price.
      * @param  list<array{kind: string, option_id: int, label: string, steps: int, step_size: int, unit: string, units: int, text: string, price: int, setup_fee: int}>  $resources  Extras chosen with the product (see ResourceOptions::cartLines()), priced for its cycle: price and setup_fee are for all the steps together.
      * @param  array<string, string>  $orderFields  What the client entered in the server module's order form fields, checked (see App\Provisioning\OrderFields). Some may be secret: never show them.
+     * @param  bool  $discountRenews  Whether every renewal gets the discount too, as with a coupon for every payment.
      */
     public function __construct(
         public int $index,
@@ -38,6 +39,7 @@ final readonly class CartLine
         public int $discount = 0,
         public array $resources = [],
         public array $orderFields = [],
+        public bool $discountRenews = false,
     ) {}
 
     public static function forDomain(int $index, string $domain, string $action, int $years, TldPrice $tldPrice, ?string $eppCode = null): self
@@ -88,8 +90,9 @@ final readonly class CartLine
     }
 
     /**
-     * What the line costs each renewal, without coupons: the plan, its add-ons and its extras. 0
-     * for a cycle that does not renew.
+     * What the line costs each renewal: the plan, its add-ons and its extras, less a coupon that
+     * covers every payment. A coupon for only some payments does not lower it. 0 for a cycle that
+     * does not renew.
      */
     public function renewalAmount(): int
     {
@@ -99,14 +102,15 @@ final readonly class CartLine
 
         return $this->price
             + array_sum(array_column($this->addons, 'price'))
-            + array_sum(array_column($this->resources, 'price'));
+            + array_sum(array_column($this->resources, 'price'))
+            - ($this->discountRenews ? $this->discount : 0);
     }
 
-    public function withDiscount(int $discount): self
+    public function withDiscount(int $discount, bool $renews = false): self
     {
         return new self(
             $this->index, $this->product, $this->cycle, $this->domain, $this->price, $this->setupFee, $this->kind,
-            $this->domainAction, $this->years, $this->eppCode, $this->tldPrice, $this->addons, max(0, $discount), $this->resources, $this->orderFields,
+            $this->domainAction, $this->years, $this->eppCode, $this->tldPrice, $this->addons, max(0, $discount), $this->resources, $this->orderFields, $renews,
         );
     }
 

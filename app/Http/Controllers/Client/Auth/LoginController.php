@@ -9,6 +9,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Client;
 use App\Security\SignInLimiter;
 use App\Support\Activity;
+use App\Support\Demo;
+use App\Support\Locales;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -191,7 +193,15 @@ class LoginController extends Controller
         Auth::guard('web')->login($client, $remember);
         $request->session()->regenerate();
 
-        $client->forceFill(['last_login_at' => now(), 'last_login_ip' => $request->ip()])->save();
+        $client->forceFill(['last_login_at' => now(), 'last_login_ip' => $request->ip()]);
+
+        // A language picked before the sign-in, for a client who never chose one. The shared demo
+        // account keeps its own.
+        if ($client->language === null && $request->session()->has(Locales::SESSION_CLIENT) && ! Demo::isEnabled()) {
+            $client->forceFill(['language' => Locales::toSave()]);
+        }
+
+        $client->save();
         Activity::log('client.login', "{$client->name} signed in {$how}", $client, $client, $client);
 
         return redirect()->intended($default ?? route('client.dashboard'));

@@ -223,6 +223,17 @@ class Locales
     }
 
     /**
+     * The language to save on an account made or signed in to with this request, or null when it is
+     * the site default: such an account follows the default when staff change it.
+     */
+    public static function toSave(): ?string
+    {
+        $locale = app()->getLocale();
+
+        return isset(self::enabled()[$locale]) && $locale !== self::default() ? $locale : null;
+    }
+
+    /**
      * The language of a PDF. The PDF engine cannot join Arabic letters or draw Thai or Chinese ones,
      * so those PDFs stay in English. Its font has every Mongolian letter (Ө ө Ү ү too), so Mongolian
      * PDFs stay in Mongolian.
