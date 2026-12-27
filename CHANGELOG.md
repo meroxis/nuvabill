@@ -98,7 +98,8 @@ These were tested with automatic tests and stand-ins only. Please report anythin
 - The checkout says how much the client's wallet pays and what is left to pay.
 - Names and descriptions of products, groups and add-ons, and payment method names, in every language. Invoices keep
   the main name.
-- A coupon discount is shown once in the cart, and a coupon for every payment lowers the renewal price shown.
+- A coupon already in the cart counts in the total on order pages. Its discount is shown once in
+  the cart, and a coupon for every payment lowers the renewal price shown.
 
 **Clients**
 

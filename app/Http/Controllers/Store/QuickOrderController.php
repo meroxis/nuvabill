@@ -201,6 +201,12 @@ class QuickOrderController extends Controller
         }
 
         $currency = $client->currency;
+
+        // An order form without a coupon field pays the price quote() showed, with the cart's coupon.
+        if (! $request->has('coupon')) {
+            $data['coupon'] = $cart->couponCode();
+        }
+
         $cart->clear();
         $this->fill($cart, $data, $currency, checkAvailability: true);
 
