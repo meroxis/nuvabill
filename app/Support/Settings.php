@@ -212,6 +212,21 @@ class Settings
 
         // Chat apps. Telegram: a bot the owner makes with @BotFather. WhatsApp: Meta's Cloud API,
         // connected by QR code through the Nuvabill connect page, or by hand with the owner's own Meta app.
+        // Files on ticket messages, and the mailbox clients write to (App\Tickets\Mailbox).
+        'tickets.attachments' => true,
+        'tickets.attachment_mb' => 10,
+        'tickets.mail' => false,
+        'tickets.mail_address' => '',
+        'tickets.mail_host' => '',
+        'tickets.mail_port' => 993,
+        'tickets.mail_encryption' => 'ssl',
+        'tickets.mail_username' => '',
+        'tickets.mail_password' => '',
+        'tickets.mail_department' => null,
+        // Where reading goes on: the mailbox's own number (UIDVALIDITY) and the last email read.
+        'tickets.mail_validity' => null,
+        'tickets.mail_last_uid' => 0,
+
         'chat.telegram_token' => '',
         'chat.telegram_bot' => '',
         'chat.telegram_secret' => '',
@@ -273,7 +288,7 @@ class Settings
      *
      * @var list<string>
      */
-    public const SECRET_KEYS = ['license.white_label_key', 'mail.password', 'import.whmcs', 'import.connection', 'import.password_keys', 'social.google', 'social.github', 'social.facebook', 'security.captcha_secret', 'ai.key', 'chat.telegram_token', 'chat.telegram_secret', 'chat.telegram_group_code', 'chat.whatsapp_token', 'chat.whatsapp_app_secret', 'chat.whatsapp_webhook_key', 'push.vapid_private', 'marketplace.site_key', 'marketplace.cloudflare_token'];
+    public const SECRET_KEYS = ['license.white_label_key', 'mail.password', 'tickets.mail_password', 'import.whmcs', 'import.connection', 'import.password_keys', 'social.google', 'social.github', 'social.facebook', 'security.captcha_secret', 'ai.key', 'chat.telegram_token', 'chat.telegram_secret', 'chat.telegram_group_code', 'chat.whatsapp_token', 'chat.whatsapp_app_secret', 'chat.whatsapp_webhook_key', 'push.vapid_private', 'marketplace.site_key', 'marketplace.cloudflare_token'];
 
     /**
      * @var array<string, mixed>|null

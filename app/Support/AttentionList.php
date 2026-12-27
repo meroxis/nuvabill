@@ -17,6 +17,8 @@ use App\Models\Machine;
 use App\Models\Order;
 use App\Models\ResourceChange;
 use App\Models\Service;
+use App\Tickets\Mailbox;
+use App\Tickets\MailIntake;
 use Illuminate\Support\Carbon;
 
 /**
@@ -78,6 +80,19 @@ final class AttentionList
                 'tone' => 'crit',
                 'text' => trans_choice(':count paid service is still waiting to be set up.|:count paid services are still waiting to be set up.', $stuck, ['count' => $stuck]),
                 'url' => route('admin.services.index', ['status' => 'pending']),
+                'action' => __('Review'),
+            ];
+        }
+
+        $mailbox = MailIntake::status();
+
+        // A mail server that is away for a moment is nothing to act on.
+        if ($may('settings.manage') && Mailbox::isOn() && $mailbox['failing_since'] !== null && $mailbox['failing_since'] < now()->subHour()->getTimestamp()) {
+            $items[] = [
+                'key' => 'tickets.mail',
+                'tone' => 'crit',
+                'text' => __('The support mailbox cannot be read, so emails from clients do not become tickets.'),
+                'url' => route('admin.settings.tickets.edit'),
                 'action' => __('Review'),
             ];
         }

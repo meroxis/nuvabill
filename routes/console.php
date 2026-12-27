@@ -8,6 +8,7 @@ use App\Jobs\TranslateTicketReply;
 use App\Models\Machine;
 use App\Support\Demo;
 use App\Support\Installation;
+use App\Tickets\Mailbox;
 use Illuminate\Support\Facades\Schedule;
 
 /*
@@ -56,6 +57,10 @@ if (Installation::isInstalled()) {
         // The store only: connected sites not seen for 60 days, and requests never approved, end.
         Schedule::command('nuvabill:marketplace-sites-prune')->dailyAt('06:10')->withoutOverlapping()
             ->when(fn (): bool => (bool) config('nuvabill.marketplace.store'));
+
+        // Tickets by email: read the support mailbox, once one is connected.
+        Schedule::command('nuvabill:ticket-mail')->everyMinute()->withoutOverlapping(10)
+            ->when(fn (): bool => Mailbox::isOn());
 
         // Network status: can each server be reached? Staff get an email when one goes down.
         Schedule::command('nuvabill:server-status')->everyFiveMinutes()->withoutOverlapping(10)

@@ -45,6 +45,7 @@ use App\Support\Installation;
 use App\Support\ServicePanels;
 use App\Support\Settings;
 use App\Support\Themes;
+use App\Tickets\MailThread;
 use App\View\Composers\AdminLayoutComposer;
 use Closure;
 use Illuminate\Auth\Notifications\ResetPassword;
@@ -52,6 +53,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
+use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
@@ -73,6 +75,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(ServicePanels::class);
         $this->app->singleton(AttentionItems::class);
         $this->app->scoped(Seo::class);
+        $this->app->scoped(MailThread::class);
         $this->app->singleton(Registry::class);
         $this->app->singleton(Themes::class, fn (): Themes => new Themes(config('nuvabill.themes_path'), config('nuvabill.orderforms_path')));
         $this->app->singleton(ExtensionManager::class, fn (): ExtensionManager => new ExtensionManager(config('nuvabill.extensions_path')));
@@ -218,6 +221,9 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(TicketReplied::class, fn (TicketReplied $event) => $event->reply->author_type === 'client'
             ? $fire('ticket.client_reply', $event->ticket, 'r'.$event->reply->id)
             : null);
+
+        // Emails about a ticket carry a reference, so clients can answer them by email.
+        Event::listen(MessageSending::class, fn (MessageSending $event) => $this->app->make(MailThread::class)->prepare($event));
 
         // AI help: translate new client messages for staff in the background.
         $translate = fn (TicketReply $reply) => rescue(function () use ($reply): void {

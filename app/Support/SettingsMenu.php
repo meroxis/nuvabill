@@ -61,6 +61,9 @@ class SettingsMenu
                 self::item('departments', __('Support departments'), route('admin.settings.departments.index'), ['admin.settings.departments.*'], 'inbox',
                     __('Where tickets go'),
                     __('Clients pick one when they open a ticket.'), 'ticket department sales billing support alert email'),
+                self::item('tickets', __('Ticket email and files'), route('admin.settings.tickets.edit'), ['admin.settings.tickets.*'], 'ticket',
+                    __('Tickets by email, attachments'),
+                    __('Clients write to your support address to open and answer tickets, and attach files.'), 'ticket email mailbox imap inbox reply attachment file upload'),
             ]],
             ['security', __('Sign-in and security'), $settings, [
                 self::item('security', __('Security'), route('admin.settings.security.edit'), ['admin.settings.security.*'], 'shield',

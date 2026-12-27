@@ -22,13 +22,15 @@
             <article class="reply {{ $reply->isFromStaff() ? 'staff' : '' }}">
                 <header><b>{{ $reply->isFromStaff() ? $reply->authorName().' · '.setting('company.name') : __('You') }}</b><time datetime="{{ $reply->created_at->toIso8601String() }}">{{ $reply->created_at->translatedFormat('d M Y H:i') }}</time></header>
                 <div class="message-body">{{ $reply->message }}</div>
+                <x-ticket-files :reply="$reply" route="client.tickets.attachment" />
             </article>
         @endforeach
     </div>
 
-    <form method="POST" action="{{ route('client.tickets.reply', $ticket) }}" class="card" style="display:grid;gap:1rem">
+    <form method="POST" enctype="multipart/form-data" action="{{ route('client.tickets.reply', $ticket) }}" class="card" style="display:grid;gap:1rem">
         @csrf
         <x-textarea name="message" :label="$ticket->status === \App\Enums\TicketStatus::Closed ? __('Reply to open this ticket again') : __('Your reply')" rows="5" required />
+        <x-ticket-files-field />
         <div class="form-actions"><button class="btn btn-primary" type="submit">{{ __('Send reply') }}</button></div>
     </form>
 @endsection
