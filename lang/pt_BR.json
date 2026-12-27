@@ -5439,5 +5439,6 @@
     "You can already see and pay your invoices.": "Você já pode ver e pagar suas faturas.",
     "Change my email address": "Alterar meu endereço de e-mail",
     "Other people who get copies of your emails, such as your bookkeeper. They cannot sign in, and emails with passwords or codes only go to you.": "Outras pessoas que recebem cópias dos seus e-mails, como seu contador. Elas não podem entrar na conta, e e-mails com senhas ou códigos vão só para você.",
-    "View the client area as a client, invoices included": "Ver a área do cliente como um cliente, incluindo faturas"
+    "View the client area as a client, invoices included": "Ver a área do cliente como um cliente, incluindo faturas",
+    "This is a copy of an email to :client. You get it because you are their contact at :company. Links to the account only work for them.": "Esta é uma cópia de um e-mail para :client. Você a recebe porque é o contato dessa conta na :company. Os links da conta só funcionam para :client."
 }

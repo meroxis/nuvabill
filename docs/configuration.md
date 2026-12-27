@@ -145,8 +145,8 @@ after an hour, and the client's activity shows who looked and when.
 ## Contacts of a client
 
 A client can have up to 10 contacts: other people who get copies of billing, service or support emails, such as a
-bookkeeper. Clients add them under **Account → Contacts** and staff on the client's page. Contacts cannot sign in, and
-emails about passwords, codes and new services only go to the client.
+bookkeeper. Clients add them under **Account → Contacts** and staff on the client's page. Contacts cannot sign in, so
+invoices, credit notes and quotes are attached to their copy as a PDF. Emails about passwords, codes and new services only go to the client.
 
 **Settings → Social login**: let clients sign in with Google, GitHub or Facebook.
 

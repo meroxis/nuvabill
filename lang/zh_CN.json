@@ -5439,5 +5439,6 @@
     "You can already see and pay your invoices.": "您现在就可以查看和支付账单。",
     "Change my email address": "更改我的邮箱地址",
     "Other people who get copies of your emails, such as your bookkeeper. They cannot sign in, and emails with passwords or codes only go to you.": "接收您邮件副本的其他人，例如您的会计。他们无法登录，包含密码或验证码的邮件只会发送给您。",
-    "View the client area as a client, invoices included": "以客户身份查看客户中心，包括账单"
+    "View the client area as a client, invoices included": "以客户身份查看客户中心，包括账单",
+    "This is a copy of an email to :client. You get it because you are their contact at :company. Links to the account only work for them.": "这是发送给 :client 的邮件副本。您收到它是因为您是该客户在 :company 的联系人。账户链接仅供 :client 本人使用。"
 }

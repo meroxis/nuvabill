@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Billing\InvoicePdf;
 use App\Chat\ChatNotifier;
 use App\Models\Client;
 use App\Models\ClientContact;
@@ -42,6 +43,14 @@ class TemplateMailer
     public const SKIP_CHAT_KEY = '_skip_chat';
 
     /**
+     * Plain text shown above the message, and PDF files to attach (file name => content). Used for
+     * the copies contacts get.
+     */
+    public const NOTE_KEY = '_note';
+
+    public const PDFS_KEY = '_pdfs';
+
+    /**
      * @param  array<string, mixed>  $context
      */
     public function send(string $key, Client $client, array $context = []): bool
@@ -63,7 +72,9 @@ class TemplateMailer
     }
 
     /**
-     * Send the same email to the client's extra contacts who chose this kind of email.
+     * Send the same email to the client's extra contacts who chose this kind of email. They cannot
+     * sign in, so a line on top says why they get it, and the invoice, credit note or quote it is
+     * about is attached.
      *
      * @param  array<string, mixed>  $context
      */
@@ -75,9 +86,50 @@ class TemplateMailer
             return;
         }
 
-        foreach ($client->contacts()->where($group, true)->where('email', '!=', $client->email)->orderBy('id')->get() as $contact) {
-            $this->sendTo($key, $contact->email, $contact->name, $context + [self::LOCALE_KEY => Locales::forClient($client)]);
+        $contacts = $client->contacts()->where($group, true)->where('email', '!=', $client->email)->orderBy('id')->get();
+
+        if ($contacts->isEmpty()) {
+            return;
         }
+
+        $locale = Locales::forClient($client);
+        $context += [
+            self::LOCALE_KEY => $locale,
+            self::NOTE_KEY => __('This is a copy of an email to :client. You get it because you are their contact at :company. Links to the account only work for them.', ['client' => $client->name, 'company' => (string) setting('company.name')], $locale),
+            // A PDF that cannot be made never stops the email.
+            self::PDFS_KEY => rescue(fn (): array => $this->pdfsFor($key, $client, $context), []),
+        ];
+
+        foreach ($contacts as $contact) {
+            $this->sendTo($key, $contact->email, $contact->name, $context);
+        }
+    }
+
+    /**
+     * The document a billing email is about, always one of this client's own.
+     *
+     * @param  array<string, mixed>  $context
+     * @return array<string, string>
+     */
+    private function pdfsFor(string $key, Client $client, array $context): array
+    {
+        $pdf = app(InvoicePdf::class);
+        $invoice = $client->invoices()->find(data_get($context, 'invoice.id'));
+
+        if ($key === 'invoice.credit_note') {
+            $note = $invoice?->creditNotes()->where('number', data_get($context, 'credit_note.number'))->first();
+
+            return $note === null ? [] : [$pdf->creditNoteFilename($note) => $pdf->renderCreditNote($note)];
+        }
+
+        if ($invoice !== null) {
+            return [$pdf->filename($invoice) => $pdf->render($invoice)];
+        }
+
+        $number = data_get($context, 'quote.number');
+        $quote = is_string($number) ? $client->quotes()->where('number', $number)->first() : null;
+
+        return $quote === null ? [] : [$pdf->quoteFilename($quote) => $pdf->renderQuote($quote)];
     }
 
     /**
@@ -112,12 +164,14 @@ class TemplateMailer
         $locale = $context[self::LOCALE_KEY] ?? null;
         $locale = is_string($locale) && Locales::isSupported($locale) ? $locale : Locales::default();
         $skipChat = (bool) ($context[self::SKIP_CHAT_KEY] ?? false);
-        unset($context[self::LOCALE_KEY], $context[self::SKIP_CHAT_KEY]);
+        $note = (string) ($context[self::NOTE_KEY] ?? '');
+        $pdfs = (array) ($context[self::PDFS_KEY] ?? []);
+        unset($context[self::LOCALE_KEY], $context[self::SKIP_CHAT_KEY], $context[self::NOTE_KEY], $context[self::PDFS_KEY]);
         $context += $this->baseContext();
         [$subjectText, $bodyText] = $template->textFor($locale);
 
         $subject = self::render($subjectText, $context);
-        $html = self::renderHtml($bodyText, $context);
+        $html = ($note === '' ? '' : '<p style="color:#5b6b6d;font-size:13px">'.e($note).'</p>').self::renderHtml($bodyText, $context);
 
         // Staff emails, such as a new ticket or order, also go to the team's Telegram group.
         if (! $skipChat && str_starts_with($key, 'admin.')) {
@@ -126,7 +180,7 @@ class TemplateMailer
 
         try {
             // The frame around the message is in the same language as the message.
-            Mail::to($email, $name)->locale($locale)->send(new TemplatedMessage($subject, $html));
+            Mail::to($email, $name)->locale($locale)->send(new TemplatedMessage($subject, $html, $pdfs));
 
             return true;
         } catch (Throwable $exception) {

@@ -5439,5 +5439,6 @@
     "You can already see and pay your invoices.": "Та нэхэмжлэхээ одоо ч харж, төлж болно.",
     "Change my email address": "Имэйл хаягаа өөрчлөх",
     "Other people who get copies of your emails, such as your bookkeeper. They cannot sign in, and emails with passwords or codes only go to you.": "Нягтлан бодогч зэрэг таны имэйлийн хуулбарыг авдаг бусад хүмүүс. Тэд нэвтэрч чадахгүй бөгөөд нууц үг эсвэл кодтой имэйл зөвхөн танд очно.",
-    "View the client area as a client, invoices included": "Харилцагчийн хувийн кабинетийг харилцагчаар харах, нэхэмжлэхийн хамт"
+    "View the client area as a client, invoices included": "Харилцагчийн хувийн кабинетийг харилцагчаар харах, нэхэмжлэхийн хамт",
+    "This is a copy of an email to :client. You get it because you are their contact at :company. Links to the account only work for them.": "Энэ бол :client-д илгээсэн имэйлийн хуулбар. Та :company дахь энэ харилцагчийн холбоо барих хүн тул үүнийг авч байна. Бүртгэлийн холбоосууд зөвхөн :client-д ажиллана."
 }

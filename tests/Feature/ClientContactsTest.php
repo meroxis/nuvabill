@@ -2,12 +2,17 @@
 
 namespace Tests\Feature;
 
+use App\Billing\InvoicePdf;
+use App\Billing\QuoteManager;
 use App\Mail\TemplatedMessage;
 use App\Mail\TemplateMailer;
 use App\Models\Admin;
 use App\Models\Client;
 use App\Models\ClientContact;
+use App\Models\CreditNote;
 use App\Models\EmailTemplate;
+use App\Models\Invoice;
+use App\Models\Quote;
 use App\Models\Role;
 use App\Support\ClientPrivacy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -126,6 +131,48 @@ class ClientContactsTest extends TestCase
         $lateFee = $keys->intersect(['invoice.late_fee'])->values()->all();
         $this->assertEqualsCanonicalizing([...$lateFee, 'order.confirmation', 'invoice.created', 'invoice.credit_note', 'invoice.payment_received', 'invoice.autopay_upcoming', 'invoice.autopay_failed', 'invoice.reminder', 'payment.method_expiring', 'quote.sent'], $got['billing@example.test']);
         $this->assertEqualsCanonicalizing(['service.suspended', 'service.unsuspended', 'service.plan_changed', 'service.resources_changed', 'domain.registered', 'domain.transfer_started', 'domain.renewed', 'domain.expiring', 'ticket.opened', 'ticket.reply'], $got['tech@example.test']);
+    }
+
+    public function test_the_copy_says_why_and_brings_the_document(): void
+    {
+        $client = Client::factory()->create(['email' => 'raz@example.test', 'first_name' => 'Raz', 'last_name' => '<b>Azad</b>']);
+        $this->contact($client);
+        $invoice = Invoice::factory()->for($client)->create();
+        $quote = Quote::factory()->for($client)->create(['number' => 'Q-0007']);
+        $strangers = Invoice::factory()->create();
+        $mailer = app(TemplateMailer::class);
+        $copy = function (string $key, array $context) use ($mailer, $client): TemplatedMessage {
+            Mail::fake();
+            $mailer->send($key, $client, $context);
+            $own = Mail::sent(TemplatedMessage::class, fn (TemplatedMessage $message): bool => $message->hasTo('raz@example.test'))->sole();
+            $this->assertSame([], $own->attachments());
+            $this->assertStringNotContainsString('This is a copy', $own->render());
+
+            return Mail::sent(TemplatedMessage::class, fn (TemplatedMessage $message): bool => $message->hasTo('sara@example.test'))->sole();
+        };
+
+        $message = $copy('invoice.created', TemplateMailer::invoiceContext($invoice));
+        $this->assertStringContainsString('This is a copy of an email to Raz &lt;b&gt;Azad&lt;/b&gt;.', $message->render());
+        $this->assertSame([app(InvoicePdf::class)->filename($invoice)], array_keys($message->pdfs));
+        $this->assertStringStartsWith('%PDF', array_values($message->pdfs)[0]);
+        $this->assertCount(1, $message->attachments());
+
+        $this->assertSame([app(InvoicePdf::class)->quoteFilename($quote)], array_keys($copy('quote.sent', QuoteManager::context($quote))->pdfs));
+
+        // Never a document of someone else.
+        $this->assertSame([], $copy('invoice.created', TemplateMailer::invoiceContext($strangers))->pdfs);
+    }
+
+    public function test_a_credit_note_copy_brings_the_credit_note(): void
+    {
+        $client = Client::factory()->create();
+        $this->contact($client);
+        $invoice = Invoice::factory()->for($client)->create();
+        $note = CreditNote::query()->forceCreate(['client_id' => $client->id, 'invoice_id' => $invoice->id, 'number' => 'CN-0009', 'currency' => $invoice->currency, 'subtotal' => 100, 'tax' => 0, 'total' => 100, 'items' => [['description' => 'Hosting', 'quantity' => 1, 'unit_price' => 100, 'total' => 100]], 'method' => CreditNote::METHOD_WALLET, 'issued_at' => now()]);
+
+        app(TemplateMailer::class)->send('invoice.credit_note', $client, TemplateMailer::invoiceContext($invoice) + ['credit_note' => ['number' => $note->number]]);
+        $message = Mail::sent(TemplatedMessage::class, fn (TemplatedMessage $message): bool => $message->hasTo('sara@example.test'))->sole();
+        $this->assertSame(['credit-note-CN-0009.pdf'], array_keys($message->pdfs));
     }
 
     public function test_the_privacy_file_and_erasing_include_them(): void

@@ -5439,5 +5439,6 @@
     "You can already see and pay your invoices.": "คุณดูและชำระใบแจ้งหนี้ได้แล้วตอนนี้",
     "Change my email address": "เปลี่ยนอีเมลของฉัน",
     "Other people who get copies of your emails, such as your bookkeeper. They cannot sign in, and emails with passwords or codes only go to you.": "ผู้อื่นที่ได้รับสำเนาอีเมลของคุณ เช่น ผู้ทำบัญชีของคุณ พวกเขาลงชื่อเข้าใช้ไม่ได้ และอีเมลที่มีรหัสผ่านหรือรหัสยืนยันจะส่งถึงคุณเท่านั้น",
-    "View the client area as a client, invoices included": "ดูพื้นที่ลูกค้าในฐานะลูกค้า รวมถึงใบแจ้งหนี้"
+    "View the client area as a client, invoices included": "ดูพื้นที่ลูกค้าในฐานะลูกค้า รวมถึงใบแจ้งหนี้",
+    "This is a copy of an email to :client. You get it because you are their contact at :company. Links to the account only work for them.": "นี่คือสำเนาอีเมลที่ส่งถึง :client คุณได้รับเพราะเป็นผู้ติดต่อของลูกค้ารายนี้ที่ :company ลิงก์ไปยังบัญชีใช้ได้เฉพาะ :client เท่านั้น"
 }

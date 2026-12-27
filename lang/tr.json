@@ -5439,5 +5439,6 @@
     "You can already see and pay your invoices.": "Faturalarınızı şimdiden görüp ödeyebilirsiniz.",
     "Change my email address": "E-posta adresimi değiştir",
     "Other people who get copies of your emails, such as your bookkeeper. They cannot sign in, and emails with passwords or codes only go to you.": "Muhasebeciniz gibi, e-postalarınızın kopyalarını alan diğer kişiler. Oturum açamazlar; şifre veya kod içeren e-postalar yalnızca size gelir.",
-    "View the client area as a client, invoices included": "Müşteri panelini müşteri olarak görüntüle (faturalar dahil)"
+    "View the client area as a client, invoices included": "Müşteri panelini müşteri olarak görüntüle (faturalar dahil)",
+    "This is a copy of an email to :client. You get it because you are their contact at :company. Links to the account only work for them.": "Bu, :client için gönderilen bir e-postanın kopyasıdır. :company nezdinde bu müşterinin kişisi olduğunuz için alıyorsunuz. Hesap bağlantıları yalnızca :client için çalışır."
 }

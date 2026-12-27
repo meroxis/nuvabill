@@ -5439,5 +5439,6 @@
     "You can already see and pay your invoices.": "يمكنك بالفعل عرض فواتيرك ودفعها.",
     "Change my email address": "تغيير بريدي الإلكتروني",
     "Other people who get copies of your emails, such as your bookkeeper. They cannot sign in, and emails with passwords or codes only go to you.": "أشخاص آخرون يتلقون نسخًا من رسائلك، مثل محاسبك. لا يمكنهم تسجيل الدخول، والرسائل التي تحتوي على كلمات مرور أو رموز تصل إليك فقط.",
-    "View the client area as a client, invoices included": "عرض منطقة العملاء كعميل، بما في ذلك الفواتير"
+    "View the client area as a client, invoices included": "عرض منطقة العملاء كعميل، بما في ذلك الفواتير",
+    "This is a copy of an email to :client. You get it because you are their contact at :company. Links to the account only work for them.": "هذه نسخة من رسالة إلى :client. تصلك لأنك جهة اتصال لهذا العميل لدى :company. روابط الحساب تعمل فقط لدى :client."
 }

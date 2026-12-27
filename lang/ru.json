@@ -5439,5 +5439,6 @@
     "You can already see and pay your invoices.": "Вы уже можете просматривать и оплачивать счета.",
     "Change my email address": "Изменить мой адрес",
     "Other people who get copies of your emails, such as your bookkeeper. They cannot sign in, and emails with passwords or codes only go to you.": "Другие люди, которые получают копии ваших писем, например ваш бухгалтер. Они не могут войти в аккаунт, а письма с паролями и кодами приходят только вам.",
-    "View the client area as a client, invoices included": "Просматривать личный кабинет как клиент, включая счета"
+    "View the client area as a client, invoices included": "Просматривать личный кабинет как клиент, включая счета",
+    "This is a copy of an email to :client. You get it because you are their contact at :company. Links to the account only work for them.": "Это копия письма для :client. Вы получили её, потому что указаны контактом этого клиента в :company. Ссылки на аккаунт работают только для :client."
 }

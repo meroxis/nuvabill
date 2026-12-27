@@ -5439,5 +5439,6 @@
     "You can already see and pay your invoices.": "هەر ئێستا دەتوانیت پسوولەکانت ببینیت و پارەیان بدەیت.",
     "Change my email address": "گۆڕینی ئیمەیڵەکەم",
     "Other people who get copies of your emails, such as your bookkeeper. They cannot sign in, and emails with passwords or codes only go to you.": "کەسانی تر کە کۆپی ئیمەیڵەکانت وەردەگرن، وەک ژمێریارەکەت. ناتوانن بچنە ژوورەوە، و ئەو ئیمەیڵانەی وشەی نهێنی یان کۆدیان تێدایە تەنها بۆ تۆ دێن.",
-    "View the client area as a client, invoices included": "بینینی ناوچەی کڕیاران وەک کڕیار، لەگەڵ پسوولەکان"
+    "View the client area as a client, invoices included": "بینینی ناوچەی کڕیاران وەک کڕیار، لەگەڵ پسوولەکان",
+    "This is a copy of an email to :client. You get it because you are their contact at :company. Links to the account only work for them.": "ئەمە کۆپی ئیمەیڵێکە بۆ :client. بۆت دێت چونکە تۆ پەیوەندیی ئەم کڕیارەیت لە :company. بەستەرەکانی ئەکاونت تەنها بۆ :client کار دەکەن."
 }
