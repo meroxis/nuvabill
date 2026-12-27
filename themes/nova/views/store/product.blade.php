@@ -93,6 +93,9 @@
                             <span class="num" x-text="line.amount"></span>
                         </div>
                     </template>
+                    <div class="summary-row" style="color:var(--nb-good)" x-show="quote && quote.discount > 0" @if (($quote['discount'] ?? 0) <= 0) x-cloak @endif>
+                        <span>{{ __('You save') }}</span><span class="num" x-text="quote ? '-' + quote.discount_label : ''">{{ ($quote['discount'] ?? 0) > 0 ? '-'.$quote['discount_label'] : '' }}</span>
+                    </div>
                     <div class="summary-row" x-show="quote && quote.tax" @if (! ($quote['tax'] ?? null)) x-cloak @endif>
                         <span x-text="quote?.tax?.label">{{ $quote['tax']['label'] ?? '' }}</span><span class="num" x-text="quote?.tax?.amount">{{ $quote['tax']['amount'] ?? '' }}</span>
                     </div>

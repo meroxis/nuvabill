@@ -69,8 +69,15 @@ class QuickOrderController extends Controller
     {
         $data = $this->validateOrder($request, forQuote: true);
         $country = preg_match('/^[A-Za-z]{2}$/', (string) $request->input('country')) ? (string) $request->input('country') : null;
+        // Pages without a coupon field, such as the product page: the cart keeps its coupon, so the price does too.
+        $fromCart = ! $request->has('coupon');
+
+        if ($fromCart) {
+            $data['coupon'] = app(Cart::class)->couponCode();
+        }
+
         // Price checks must not become a way to guess coupon codes.
-        $tooManyCoupons = filled($data['coupon'] ?? null) && ! CouponLookups::allow($request->ip(), (string) $data['coupon']);
+        $tooManyCoupons = ! $fromCart && filled($data['coupon'] ?? null) && ! CouponLookups::allow($request->ip(), (string) $data['coupon']);
 
         if ($tooManyCoupons) {
             $data['coupon'] = null;
@@ -88,6 +95,7 @@ class QuickOrderController extends Controller
     /**
      * The quote for an order form's first choice, put in the page so it shows prices at once
      * instead of asking the store again after it loads. Null when that choice cannot be ordered.
+     * Without a coupon given, the one already in the cart counts.
      *
      * @return array<string, mixed>|null
      */
@@ -102,7 +110,7 @@ class QuickOrderController extends Controller
                 'resources' => [],
                 'domain_action' => 'none',
                 'domain' => null,
-                'coupon' => $coupon,
+                'coupon' => $coupon ?? app(Cart::class)->couponCode(),
             ], auth('web')->user(), null, '');
         } catch (ValidationException|ModelNotFoundException|ValueError) {
             return null;

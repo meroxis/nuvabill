@@ -3,6 +3,7 @@
 namespace Tests\Feature\Billing;
 
 use App\Automation\DailyAutomation;
+use App\Billing\LateFees;
 use App\Billing\PaymentRecorder;
 use App\Enums\InvoiceStatus;
 use App\Enums\OrderStatus;
@@ -11,7 +12,9 @@ use App\Models\Admin;
 use App\Models\Automation;
 use App\Models\Client;
 use App\Models\Invoice;
+use App\Models\InvoiceItem;
 use App\Models\Order;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
@@ -128,9 +131,7 @@ class LateFeesTest extends TestCase
     {
         $this->turnOn('fixed', '5');
         $invoice = $this->lateInvoice(9);
-        $invoice->items()->create(['type' => 'late_fee', 'description' => 'Fee', 'amount' => 100, 'taxed' => false]);
-        $invoice->recalculate();
-        $invoice->save();
+        $this->addFee($invoice, 100);
 
         $this->assertSame(0, app(DailyAutomation::class)->run()['late_fees']);
         $this->assertSame(10100, $invoice->fresh()->total);
@@ -143,12 +144,47 @@ class LateFeesTest extends TestCase
         app(DailyAutomation::class)->run();
         $this->signInAdmin(Admin::factory()->create());
 
-        $this->get(route('admin.invoices.show', $invoice))->assertOk()->assertSee(route('admin.invoices.late-fee.destroy', $invoice));
-        $this->delete(route('admin.invoices.late-fee.destroy', $invoice))->assertSessionHas('status');
+        $remove = route('admin.invoices.late-fee.destroy', [$invoice, $invoice->items()->where('type', 'late_fee')->sole()]);
+        $this->get(route('admin.invoices.show', $invoice))->assertOk()->assertSee($remove);
+        $this->delete($remove)->assertSessionHas('status');
         app(DailyAutomation::class)->run();
 
         $this->assertSame(10000, $invoice->fresh()->total);
-        $this->delete(route('admin.invoices.late-fee.destroy', $invoice))->assertSessionHas('error');
+        $this->delete($remove)->assertSessionHas('error');
+    }
+
+    public function test_taking_one_fee_off_leaves_the_others_and_every_other_line(): void
+    {
+        $invoice = $this->lateInvoice(9);
+        [$first, $second] = [$this->addFee($invoice, 100), $this->addFee($invoice, 250)];
+        $elsewhere = $this->addFee($this->lateInvoice(9), 300);
+        $this->signInAdmin(Admin::factory()->create());
+
+        $this->delete(route('admin.invoices.late-fee.destroy', [$invoice, $first]))->assertSessionHas('status');
+        $this->delete(route('admin.invoices.late-fee.destroy', [$invoice, $elsewhere]))->assertSessionHas('error');
+        $this->delete(route('admin.invoices.late-fee.destroy', [$invoice, $invoice->items()->where('type', 'manual')->sole()]))->assertSessionHas('error');
+
+        $this->assertSame(10250, $invoice->fresh()->total);
+        $this->assertModelExists($second);
+        $this->assertModelExists($elsewhere);
+    }
+
+    public function test_a_fee_an_automation_adds_while_the_nightly_run_works_is_the_only_one(): void
+    {
+        $this->turnOn('fixed', '5');
+        $invoice = $this->lateInvoice(9);
+        $added = false;
+        // The run has just picked the invoice when the automation adds its fee.
+        Invoice::retrieved(function (Invoice $picked) use (&$added): void {
+            if (! $added) {
+                $added = true;
+                $this->addFee(Invoice::query()->findOrFail($picked->id), 100);
+            }
+        });
+
+        $this->assertSame(0, app(LateFees::class)->run(CarbonImmutable::today())['added']);
+        $this->assertTrue($added);
+        $this->assertSame(10100, $invoice->fresh()->total);
     }
 
     public function test_an_invoice_paid_without_the_fee_is_settled_when_the_fee_is_taken_off(): void
@@ -160,7 +196,7 @@ class LateFeesTest extends TestCase
         $this->assertSame(InvoiceStatus::Unpaid, $invoice->fresh()->status);
         $this->signInAdmin(Admin::factory()->create());
 
-        $this->delete(route('admin.invoices.late-fee.destroy', $invoice))->assertSessionHas('status');
+        $this->delete(route('admin.invoices.late-fee.destroy', [$invoice, $invoice->items()->where('type', 'late_fee')->sole()]))->assertSessionHas('status');
 
         $this->assertSame(InvoiceStatus::Paid, $invoice->fresh()->status);
         $this->assertNotNull($invoice->fresh()->paid_at);
@@ -187,6 +223,15 @@ class LateFeesTest extends TestCase
 
         $this->put(route('admin.settings.update'), $this->form(['late_fee' => 'off']))->assertSessionHasNoErrors();
         $this->assertSame(['off', '7', 4, null], $this->saved());
+    }
+
+    private function addFee(Invoice $invoice, int $amount): InvoiceItem
+    {
+        $item = $invoice->items()->create(['type' => 'late_fee', 'description' => 'Fee', 'amount' => $amount, 'taxed' => false]);
+        $invoice->recalculate();
+        $invoice->save();
+
+        return $item;
     }
 
     /**
