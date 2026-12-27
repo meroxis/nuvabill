@@ -96,6 +96,21 @@ trait Translatable
         return filled($translated) ? (string) $translated : $main;
     }
 
+    /**
+     * Puts the texts of the page's language in place of the main ones, so every theme shows them
+     * without changes. Only for models a page shows: the texts count as unchanged,
+     * so saving the model later never writes them over the main texts.
+     */
+    public function showInPageLanguage(): static
+    {
+        foreach (static::TRANSLATED_FIELDS as $field => $column) {
+            $this->setAttribute($column, $this->localized($field) ?: null);
+            $this->syncOriginalAttribute($column);
+        }
+
+        return $this;
+    }
+
     public function translationFor(string $locale): ?ContentTranslation
     {
         return $this->translations->firstWhere('locale', $locale);

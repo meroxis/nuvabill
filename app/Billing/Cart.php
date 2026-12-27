@@ -11,6 +11,7 @@ use App\Models\Domain;
 use App\Models\Product;
 use App\Models\ProductAddon;
 use App\Models\TldPrice;
+use App\Support\ContentLanguages;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Support\Collection;
@@ -172,6 +173,7 @@ class Cart
         $products = Product::query()->with('prices', 'group', 'server', 'resourceOptions.prices')->whereIn('id', array_filter(array_column($items, 'product_id')))->get()->keyBy('id');
         $addons = ProductAddon::query()->visible()->with('prices')->whereIn('id', collect($items)->pluck('addons')->flatten()->filter()->all())->get()->keyBy('id');
         $tlds = TldPrice::query()->enabled($currency)->get();
+        ContentLanguages::load([...$products, ...$addons]);
         $coupon = $this->coupon($currency, $client);
         // Lines past what is left in stock are dropped, so the cart never holds more than can be sold.
         $stockLeft = $products->map(fn (Product $product): ?int => $product->stockLeft())->all();
@@ -269,7 +271,7 @@ class Cart
             $price = $addon?->appliesTo($product) ? $addon->priceFor($currency, $cycle) : null;
 
             if ($price !== null) {
-                $lines[] = ['id' => $addon->id, 'name' => $addon->name, 'price' => $price->price, 'setup_fee' => $price->setup_fee];
+                $lines[] = ['id' => $addon->id, 'name' => $addon->localized('title'), 'main_name' => $addon->name, 'price' => $price->price, 'setup_fee' => $price->setup_fee];
             }
         }
 

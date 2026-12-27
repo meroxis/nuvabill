@@ -4,6 +4,8 @@ namespace App\Extensions;
 
 use App\Extensions\Servers\ModuleConfig;
 use App\Http\SecretInput;
+use App\Support\ContentLanguages;
+use App\Support\Locales;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -58,6 +60,30 @@ final class SettingsForm
         }
 
         return $validator->validated();
+    }
+
+    /**
+     * A payment gateway's fields, followed by "Name shown to clients" for each other language of the
+     * site. Gateways without that field stay as they are.
+     *
+     * @param  array<string, array<string, mixed>>  $fields
+     * @return array<string, array<string, mixed>>
+     */
+    public static function withNameLanguages(array $fields): array
+    {
+        if (! isset($fields['display_name'])) {
+            return $fields;
+        }
+
+        foreach (array_keys(ContentLanguages::others()) as $locale) {
+            $fields['display_name_'.$locale] = [
+                'label' => __('Name shown in :language', ['language' => Locales::displayName($locale)]),
+                'type' => 'text',
+                'help' => __('Leave empty to show the main name.'),
+            ];
+        }
+
+        return $fields;
     }
 
     /**

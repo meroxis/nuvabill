@@ -107,6 +107,25 @@ class Wallet
     }
 
     /**
+     * What the wallet will pay of a new order by itself, in minor units, so the store can say so
+     * before the client orders.
+     */
+    public function paysOnOrder(?Client $client, int $total, string $currency): int
+    {
+        return $client !== null && setting('wallet.auto_apply') && $client->currency === $currency ? max(0, min((int) $client->credit, $total)) : 0;
+    }
+
+    /**
+     * The message after an order, with what the wallet paid of its invoice.
+     */
+    public function orderMessage(string $message, Invoice $invoice): string
+    {
+        $paid = (int) $invoice->transactions()->where('gateway', self::GATEWAY)->sum('amount');
+
+        return $paid > 0 ? $message.' '.__(':amount was paid from your wallet.', ['amount' => money($paid, $invoice->currency)]) : $message;
+    }
+
+    /**
      * An invoice for adding money to the wallet. The money arrives when the invoice is paid.
      */
     public function topUp(Client $client, int $amount): Invoice

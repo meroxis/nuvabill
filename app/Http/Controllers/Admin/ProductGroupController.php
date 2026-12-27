@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ProductGroup;
 use App\Seo\SeoText;
 use App\Seo\SeoTranslations;
+use App\Support\ContentLanguages;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -26,8 +27,9 @@ class ProductGroupController extends Controller
         $data = $this->validated($request);
 
         DB::transaction(function () use ($data): void {
-            $group = ProductGroup::create(Arr::except($data, 'seo_translations'));
+            $group = ProductGroup::create(Arr::except($data, ['seo_translations', 'content_translations']));
             SeoTranslations::save($group, $data['seo_translations'] ?? []);
+            ContentLanguages::save($group, $data['content_translations'] ?? []);
         });
 
         return redirect()->route('admin.products.index')->with('status', __('Group created.'));
@@ -43,8 +45,9 @@ class ProductGroupController extends Controller
         $data = $this->validated($request, $productGroup);
 
         DB::transaction(function () use ($data, $productGroup): void {
-            $productGroup->update(Arr::except($data, 'seo_translations'));
+            $productGroup->update(Arr::except($data, ['seo_translations', 'content_translations']));
             SeoTranslations::save($productGroup, $data['seo_translations'] ?? []);
+            ContentLanguages::save($productGroup, $data['content_translations'] ?? []);
         });
 
         return redirect()->route('admin.products.index')->with('status', __('Group saved.'));
@@ -89,7 +92,8 @@ class ProductGroupController extends Controller
             'seo_description' => ['nullable', 'string', 'max:320'],
             'seo_hidden' => ['boolean'],
             ...SeoTranslations::rules(),
-        ], [], SeoTranslations::attributes());
+            ...ContentLanguages::rules(2000),
+        ], [], SeoTranslations::attributes() + ContentLanguages::attributes());
 
         // An empty field arrives as null, and the column needs a number.
         $data['sort_order'] = (int) ($data['sort_order'] ?? 0);

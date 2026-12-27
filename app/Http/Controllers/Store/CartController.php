@@ -91,7 +91,7 @@ class CartController extends Controller
 
         $cart->addProduct($product, $cycle, $domain, array_map('intval', $data['addons'] ?? []), $resources, $fields);
 
-        return redirect()->route('cart.show')->with('status', __(':product added to your cart.', ['product' => $product->name]));
+        return redirect()->route('cart.show')->with('status', __(':product added to your cart.', ['product' => $product->localized('title')]));
     }
 
     /**

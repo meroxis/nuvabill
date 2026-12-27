@@ -17,7 +17,7 @@ final readonly class CartLine
     public const KIND_DOMAIN = 'domain';
 
     /**
-     * @param  list<array{id: int, name: string, price: int, setup_fee: int}>  $addons  Product add-ons chosen with the product, priced for its cycle.
+     * @param  list<array{id: int, name: string, main_name: string, price: int, setup_fee: int}>  $addons  Product add-ons chosen with the product, priced for its cycle. The name is in the page's language; main_name is for invoices.
      * @param  int  $discount  Coupon discount on this line, in minor units. It only ever comes off the product price.
      * @param  list<array{kind: string, option_id: int, label: string, steps: int, step_size: int, unit: string, units: int, text: string, price: int, setup_fee: int}>  $resources  Extras chosen with the product (see ResourceOptions::cartLines()), priced for its cycle: price and setup_fee are for all the steps together.
      * @param  array<string, string>  $orderFields  What the client entered in the server module's order form fields, checked (see App\Provisioning\OrderFields). Some may be secret: never show them.
@@ -120,7 +120,7 @@ final readonly class CartLine
     public function title(): string
     {
         if (! $this->isDomain()) {
-            return (string) $this->product?->name;
+            return (string) $this->product?->localized('title');
         }
 
         return $this->domainAction === Domain::TYPE_TRANSFER ? __('Domain transfer') : __('Domain registration');

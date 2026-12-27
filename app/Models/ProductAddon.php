@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\BillingCycle;
+use App\Models\Concerns\Translatable;
 use Database\Factories\ProductAddonFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -18,6 +19,10 @@ class ProductAddon extends Model
 {
     /** @use HasFactory<ProductAddonFactory> */
     use HasFactory;
+
+    use Translatable;
+
+    public const TRANSLATED_FIELDS = ['title' => 'name', 'body' => 'description'];
 
     protected $fillable = ['name', 'description', 'icon', 'product_ids', 'is_visible', 'is_popular', 'sort_order'];
 

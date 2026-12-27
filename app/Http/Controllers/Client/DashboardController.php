@@ -8,6 +8,7 @@ use App\Enums\ServiceStatus;
 use App\Enums\TicketStatus;
 use App\Http\Controllers\Controller;
 use App\Models\TldPrice;
+use App\Support\ContentLanguages;
 use App\Support\Countries;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -18,16 +19,18 @@ class DashboardController extends Controller
     {
         $client = $request->user('web');
         $unpaidInvoices = $client->invoices()->where('status', InvoiceStatus::Unpaid)->orderBy('due_at')->get();
+        $services = $client->services()
+            ->with('product')
+            ->whereIn('status', [ServiceStatus::Active, ServiceStatus::Suspended, ServiceStatus::Pending])
+            ->latest('id')
+            ->limit(6)
+            ->get();
+        ContentLanguages::show($services->pluck('product'));
 
         return view('theme::client.dashboard', [
             'client' => $client,
             'country' => Countries::all()[$client->country] ?? null,
-            'services' => $client->services()
-                ->with('product')
-                ->whereIn('status', [ServiceStatus::Active, ServiceStatus::Suspended, ServiceStatus::Pending])
-                ->latest('id')
-                ->limit(6)
-                ->get(),
+            'services' => $services,
             'domains' => $client->domains()
                 ->whereIn('status', [DomainStatus::Active, DomainStatus::Pending, DomainStatus::PendingTransfer, DomainStatus::Expired])
                 ->orderByRaw('expires_at IS NULL, expires_at')

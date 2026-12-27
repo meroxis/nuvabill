@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Translatable;
 use App\Seo\SeoTranslations;
 use App\Seo\Sitemap;
 use Database\Factories\ProductGroupFactory;
@@ -14,6 +15,10 @@ class ProductGroup extends Model
 {
     /** @use HasFactory<ProductGroupFactory> */
     use HasFactory;
+
+    use Translatable;
+
+    public const TRANSLATED_FIELDS = ['title' => 'name', 'body' => 'description'];
 
     protected $fillable = ['name', 'slug', 'description', 'sort_order', 'is_visible', 'seo_title', 'seo_description', 'seo_hidden'];
 

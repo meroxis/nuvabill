@@ -33,6 +33,8 @@ use App\Models\MarketplaceSite;
 use App\Models\Order;
 use App\Models\PaymentMethod;
 use App\Models\Product;
+use App\Models\ProductAddon;
+use App\Models\ProductGroup;
 use App\Models\Quote;
 use App\Models\Server;
 use App\Models\Service;
@@ -109,6 +111,8 @@ class AppServiceProvider extends ServiceProvider
             'order' => Order::class,
             'payment_method' => PaymentMethod::class,
             'product' => Product::class,
+            'product_group' => ProductGroup::class,
+            'product_addon' => ProductAddon::class,
             'quote' => Quote::class,
             'server' => Server::class,
             'service' => Service::class,

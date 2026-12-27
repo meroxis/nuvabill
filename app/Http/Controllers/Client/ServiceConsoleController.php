@@ -10,6 +10,7 @@ use App\Http\Middleware\SecurityHeaders;
 use App\Models\Service;
 use App\Provisioning\ConsoleTickets;
 use App\Provisioning\Provisioner;
+use App\Support\ContentLanguages;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -57,6 +58,8 @@ class ServiceConsoleController extends Controller
 
             return redirect()->to(route('client.services.show', $service).'#panel-console')->with('error', $result->message);
         }
+
+        ContentLanguages::show([$service->product]);
 
         $url = route('client.services.console', [$service, 'ticket' => $ticket]);
 

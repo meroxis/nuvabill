@@ -23,7 +23,9 @@
                     @endif
                     <x-captcha form="checkout" />
                     <button class="btn btn-primary" type="submit">{{ __('Place order') }}</button>
-                    <p class="muted" style="margin:0;font-size:.85rem">{{ __('Next you choose how to pay. Your service is set up as soon as the payment arrives.') }}</p>
+                    @if ($total > $walletPays)
+                        <p class="muted" style="margin:0;font-size:.85rem">{{ __('Next you choose how to pay. Your service is set up as soon as the payment arrives.') }}</p>
+                    @endif
                 </form>
             @else
                 <section class="card" style="display:grid;gap:1rem">
@@ -61,6 +63,10 @@
                 <div class="summary-row"><span>{{ $tax['inclusive'] ? __(':tax included', ['tax' => $tax['label']]) : $tax['label'] }}</span><span class="num">{{ money($tax['tax'], $currency) }}</span></div>
             @endif
             <div class="summary-row total"><span>{{ __('Total due today') }}</span><span class="num">{{ money($total, $currency) }}</span></div>
+            @if ($walletPays > 0)
+                <div class="summary-row"><span>{{ __('Paid from your wallet') }}</span><span class="num">-{{ money($walletPays, $currency) }}</span></div>
+                <div class="summary-row"><b>{{ __('Left to pay') }}</b><b class="num">{{ money($total - $walletPays, $currency) }}</b></div>
+            @endif
             @foreach ($renewals ?? [] as $renewal)
                 <p class="muted summary-note" style="margin:0"><bdi>{{ $renewal }}</bdi></p>
             @endforeach

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\BillingCycle;
+use App\Enums\InvoiceStatus;
 use App\Enums\ServiceStatus;
 use App\Extensions\Servers\Resources\ResourceExtras;
 use Database\Factories\ServiceFactory;
@@ -128,6 +129,16 @@ class Service extends Model
     public function liveCancellation(): HasOne
     {
         return $this->hasOne(CancellationRequest::class)->live();
+    }
+
+    /**
+     * Whether this is a new order whose first invoice is still open, so nothing renews yet.
+     */
+    public function awaitsFirstPayment(): bool
+    {
+        $statuses = $this->status === ServiceStatus::Pending ? $this->invoiceItems->map(fn (InvoiceItem $item) => $item->invoice?->status) : collect();
+
+        return $statuses->contains(InvoiceStatus::Unpaid) && ! $statuses->contains(InvoiceStatus::Paid);
     }
 
     /**

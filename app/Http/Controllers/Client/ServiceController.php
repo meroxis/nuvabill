@@ -14,6 +14,7 @@ use App\Extensions\Servers\Panel\StandardSections;
 use App\Http\Controllers\Controller;
 use App\Models\Service;
 use App\Provisioning\Provisioner;
+use App\Support\ContentLanguages;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -30,8 +31,11 @@ class ServiceController extends Controller
 
     public function index(Request $request): View
     {
+        $services = $request->user('web')->services()->with('product', 'invoiceItems.invoice')->latest('id')->paginate(20);
+        ContentLanguages::show($services->pluck('product'));
+
         return view('theme::client.services.index', [
-            'services' => $request->user('web')->services()->with('product')->latest('id')->paginate(20),
+            'services' => $services,
         ]);
     }
 
@@ -54,12 +58,16 @@ class ServiceController extends Controller
             $service->setAttribute('password', null);
         }
 
+        $canChangePlan = $changes->enabled() && $service->status === ServiceStatus::Active && $changes->targets($service)->isNotEmpty();
+        $pendingChange = $changes->enabled() ? $changes->pendingFor($service) : null;
+        ContentLanguages::show([$service->product, $pendingChange?->toProduct]);
+
         return view('theme::client.services.show', [
             'service' => $service,
-            'canChangePlan' => $changes->enabled() && $service->status === ServiceStatus::Active && $changes->targets($service)->isNotEmpty(),
+            'canChangePlan' => $canChangePlan,
             'cancellation' => $cancellations->liveFor($service),
             'canCancel' => $cancellations->enabled() && $cancellations->canRequest($service),
-            'pendingChange' => $changes->enabled() ? $changes->pendingFor($service) : null,
+            'pendingChange' => $pendingChange,
             // A server panel with sections has its own sign-in button in its header.
             'canLogin' => ! isset($panel['sections']) && filled($service->product->server_module) && $service->server !== null && $service->username !== null && $provisioner->hasLoginLink($service),
             'panel' => $panel,

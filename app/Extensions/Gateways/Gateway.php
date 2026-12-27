@@ -8,6 +8,7 @@ use App\Extensions\ExtensionManifest;
 use App\Models\Invoice;
 use App\Models\PaymentIntent;
 use App\Models\Transaction;
+use App\Support\Locales;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
@@ -39,9 +40,19 @@ abstract class Gateway implements PaymentGateway
 
     public function name(): string
     {
-        $displayName = $this->setting('display_name');
+        $locale = app()->getLocale();
 
-        return is_string($displayName) && $displayName !== '' ? $displayName : $this->manifest->name;
+        // The name staff wrote in the page's language; see SettingsForm::withNameLanguages().
+        if ($locale !== Locales::default() && is_string($name = $this->setting('display_name_'.$locale)) && $name !== '') {
+            return $name;
+        }
+
+        $name = $this->setting('display_name');
+        $name = is_string($name) && $name !== '' ? $name : $this->manifest->name;
+        // Common names such as "Bank transfer" are in the language files.
+        $translated = __($name);
+
+        return is_string($translated) ? $translated : $name;
     }
 
     public function settingsFields(): array

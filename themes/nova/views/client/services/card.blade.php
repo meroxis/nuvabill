@@ -9,6 +9,8 @@
     <div class="muted" style="font-size:.85rem">
         @if ($service->liveCancellation)
             {{ $service->liveCancellation->shortLabel() }}
+        @elseif ($service->awaitsFirstPayment())
+            {{ __('Starts when you pay the first invoice') }}
         @elseif ($service->next_due_date && $service->billing_cycle->isRecurring())
             {{ __('Renews :date for :amount', ['date' => $service->next_due_date->translatedFormat('d M Y'), 'amount' => money($service->renewalTotal(), $service->currency)]) }}
         @else
