@@ -6,12 +6,15 @@ use App\Enums\TicketPriority;
 use App\Enums\TicketStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Ticket;
+use App\Models\TicketAttachment;
 use App\Models\TicketDepartment;
 use App\Support\TicketDesk;
+use App\Tickets\Attachments;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class TicketController extends Controller
 {
@@ -40,7 +43,7 @@ class TicketController extends Controller
             'priority' => ['required', Rule::enum(TicketPriority::class)],
             'subject' => ['required', 'string', 'max:190'],
             'message' => ['required', 'string', 'max:20000'],
-        ]);
+        ] + Attachments::rules($client));
 
         $ticket = $desk->open(
             $client,
@@ -49,6 +52,7 @@ class TicketController extends Controller
             $data['message'],
             TicketPriority::from($data['priority']),
             isset($data['service_id']) ? $client->services()->find($data['service_id']) : null,
+            Attachments::fromRequest($request),
         );
 
         return redirect()->route('client.tickets.show', $ticket)->with('status', __('Ticket opened. We will reply by email and here.'));
@@ -58,7 +62,7 @@ class TicketController extends Controller
     {
         $this->authorizeOwner($request, $ticket);
 
-        $ticket->load('department', 'replies.author', 'service.product');
+        $ticket->load('department', 'replies.author', 'replies.attachments', 'service.product');
 
         return view('theme::client.tickets.show', ['ticket' => $ticket]);
     }
@@ -67,10 +71,18 @@ class TicketController extends Controller
     {
         $this->authorizeOwner($request, $ticket);
 
-        $data = $request->validate(['message' => ['required', 'string', 'max:20000']]);
-        $desk->replyAsClient($ticket, $request->user('web'), $data['message']);
+        $client = $request->user('web');
+        $data = $request->validate(['message' => ['required', 'string', 'max:20000']] + Attachments::rules($client));
+        $desk->replyAsClient($ticket, $client, $data['message'], Attachments::fromRequest($request));
 
         return redirect()->route('client.tickets.show', $ticket)->with('status', __('Reply sent.'));
+    }
+
+    public function attachment(Request $request, Ticket $ticket, TicketAttachment $attachment): StreamedResponse
+    {
+        $this->authorizeOwner($request, $ticket);
+
+        return Attachments::download($ticket, $attachment);
     }
 
     public function close(Request $request, Ticket $ticket, TicketDesk $desk): RedirectResponse

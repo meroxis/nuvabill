@@ -113,6 +113,17 @@ MD],
 
 {{ company.name }}
 MD],
+    'invoice.late_fee' => ['{{ invoice.number }} нэхэмжлэхэд хожимдлын төлбөр нэмэгдлээ', <<<'MD'
+Сайн байна уу, {{ client.first_name }}
+
+**{{ invoice.number }}** нэхэмжлэхийн төлөх эцсийн хугацаа {{ invoice.due_date }} байсан бөгөөд одоог хүртэл төлөгдөөгүй тул **{{ late_fee }}** хожимдлын төлбөр нэмэгдлээ. Одоо төлөх дүн: **{{ invoice.balance }}**.
+
+[Одоо төлөх]({{ invoice.url }})
+
+Төлөгдөөгүй нэхэмжлэхтэй үйлчилгээг хэдэн хоногийн дараа түр түдгэлзүүлдэг. Хэрэв та аль хэдийн төлсөн бол энэ имэйлийг үл тоомсорлоно уу.
+
+{{ company.name }}
+MD],
     'service.welcome' => ['Таны {{ service.product }} бэлэн боллоо', <<<'MD'
 Сайн байна уу, {{ client.first_name }}
 
@@ -245,6 +256,58 @@ MD],
 [{{ domain.name }}-ийг сунгах]({{ domain.url }})
 
 {{ company.name }}
+MD],
+    'service.cancel_requested' => ['{{ service.product }} цуцлах таны хүсэлтийг хүлээн авлаа', <<<'MD'
+Сайн байна уу, {{ client.first_name }}
+
+Та **{{ cancellation.service }}** үйлчилгээг цуцлах хүсэлт гаргасан.
+
+Хэзээ: **{{ cancellation.when }}**
+
+Цаашид сунгагдахгүй. Дуусахаас өмнө файл, имэйлээ хуулж аваарай, учир нь тэд хамт устана.
+
+Бодлоо өөрчилсөн үү, эсвэл энэ та биш байсан уу? Үйлчилгээ дуусах хүртэл хүсэлтээ буцаан авч болно:
+
+[Үйлчилгээгээ нээх]({{ service.url }})
+
+{{ company.name }}
+MD],
+    'service.cancel_declined' => ['{{ service.product }} цуцлах таны хүсэлтийн тухай', <<<'MD'
+Сайн байна уу, {{ client.first_name }}
+
+Бид **{{ cancellation.service }}** үйлчилгээг цуцлаагүй. Хэвээр үлдэж, өмнөх шигээ сунгагдана.
+
+Танд илгээх бидний зурвас:
+
+{{ cancellation.reply }}
+
+[Үйлчилгээгээ нээх]({{ service.url }})
+
+{{ company.name }}
+MD],
+    'service.cancelled' => ['{{ service.product }} цуцлагдлаа', <<<'MD'
+Сайн байна уу, {{ client.first_name }}
+
+Таны хүссэнээр **{{ cancellation.service }}** цуцлагдлаа. Цаашид сунгагдахгүй.
+
+Бидэнтэй хамт байсанд баярлалаа. Та хүссэн үедээ дахин захиалж болно:
+
+[Бүртгэл рүүгээ очих]({{ client_area_url }})
+
+{{ company.name }}
+MD],
+    'admin.cancel_requested' => ['{{ client.name }} {{ service.product }} үйлчилгээг цуцлахыг хүсэж байна', <<<'MD'
+{{ client.name }} **{{ cancellation.service }}** (үйлчилгээ #{{ service.id }}) цуцлах хүсэлт гаргасан.
+
+Хэзээ: **{{ cancellation.when }}**
+
+Шалтгаан:
+
+{{ cancellation.reason }}
+
+Таныг дуусгах хүртэл үйлчилгээ үргэлжлэн ажиллана.
+
+[Үйлчилгээг нээх]({{ admin_url }})
 MD],
     'ticket.opened' => ['[Хүсэлт #{{ ticket.number }}] {{ ticket.subject }}', <<<'MD'
 Сайн байна уу, {{ client.first_name }}

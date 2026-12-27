@@ -237,7 +237,7 @@ final class EnduserApi
 
         try {
             // A closed port fails fast, so a panel page never waits long for it.
-            $request = Http::timeout($timeout)->connectTimeout(min($timeout, 5))->acceptJson()->asForm()->withoutRedirecting();
+            $request = Http::timeout($timeout)->connectTimeout(min($timeout, 3))->acceptJson()->asForm()->withoutRedirecting();
             $response = $post === [] ? $request->get($url, $signed) : $request->post($url.'?'.http_build_query($signed, '', '&', PHP_QUERY_RFC3986), $post);
         } catch (Throwable) {
             throw new RuntimeException(__('Could not connect to :host.', ['host' => $server->hostname]), self::UNREACHABLE);

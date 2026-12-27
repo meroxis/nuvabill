@@ -11,6 +11,7 @@ use App\Http\Controllers\Client\Auth\RegisterController;
 use App\Http\Controllers\Client\Auth\SocialLoginController;
 use App\Http\Controllers\Client\Auth\TwoFactorChallengeController;
 use App\Http\Controllers\Client\ContactController;
+use App\Http\Controllers\Client\CancellationController;
 use App\Http\Controllers\Client\DashboardController;
 use App\Http\Controllers\Client\DomainController;
 use App\Http\Controllers\Client\EmailConfirmationController;
@@ -170,6 +171,9 @@ Route::middleware(['auth:web', 'auth.session', 'client.active', 'client.two-fact
     Route::get('services/{service}/change-plan', [PlanChangeController::class, 'show'])->name('services.change-plan');
     Route::post('services/{service}/change-plan', [PlanChangeController::class, 'store'])->middleware('throttle:10,1')->name('services.change-plan.store');
     Route::delete('services/{service}/change-plan', [PlanChangeController::class, 'destroy'])->name('services.change-plan.destroy');
+    Route::get('services/{service}/cancel', [CancellationController::class, 'show'])->name('services.cancel');
+    Route::post('services/{service}/cancel', [CancellationController::class, 'store'])->middleware('throttle:10,1')->name('services.cancel.store');
+    Route::delete('services/{service}/cancel', [CancellationController::class, 'destroy'])->middleware('throttle:10,1')->name('services.cancel.destroy');
     Route::post('services/{service}/panel/{action}', [ServiceController::class, 'panel'])->where('action', '[a-z0-9-]+')->middleware('throttle:20,1')->name('services.panel');
     Route::get('services/{service}/panel-status', [ServiceController::class, 'panelStatus'])->middleware('throttle:30,1')->name('services.panel-status');
 
@@ -228,6 +232,7 @@ Route::middleware(['auth:web', 'auth.session', 'client.active', 'client.two-fact
     Route::get('tickets/new', [TicketController::class, 'create'])->name('tickets.create');
     Route::post('tickets', [TicketController::class, 'store'])->middleware(['throttle:10,1', 'captcha:tickets'])->name('tickets.store');
     Route::get('tickets/{ticket}', [TicketController::class, 'show'])->name('tickets.show');
+    Route::get('tickets/{ticket}/files/{attachment}', [TicketController::class, 'attachment'])->name('tickets.attachment');
     Route::post('tickets/{ticket}/reply', [TicketController::class, 'reply'])->middleware('throttle:20,1')->name('tickets.reply');
     Route::post('tickets/{ticket}/close', [TicketController::class, 'close'])->name('tickets.close');
 

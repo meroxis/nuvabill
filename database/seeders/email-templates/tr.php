@@ -113,6 +113,17 @@ Merhaba {{ client.first_name }},
 
 {{ company.name }}
 MD],
+    'invoice.late_fee' => ['{{ invoice.number }} faturasına gecikme ücreti eklendi', <<<'MD'
+Merhaba {{ client.first_name }},
+
+**{{ invoice.number }}** faturasının son ödeme tarihi {{ invoice.due_date }} idi ve hâlâ ödenmedi. Bu yüzden **{{ late_fee }}** gecikme ücreti eklendi. Ödenecek tutar artık **{{ invoice.balance }}**.
+
+[Şimdi ödeyin]({{ invoice.url }})
+
+Ödenmemiş faturası olan hizmetler birkaç gün sonra askıya alınır. Zaten ödediyseniz bu e-postayı dikkate almayın.
+
+{{ company.name }}
+MD],
     'service.welcome' => ['{{ service.product }} hizmetiniz hazır', <<<'MD'
 Merhaba {{ client.first_name }},
 
@@ -245,6 +256,58 @@ Saklamak istiyorsanız şimdi yenileyin. Süresi dolan bir alan adı çalışmaz
 [{{ domain.name }} alan adını yenileyin]({{ domain.url }})
 
 {{ company.name }}
+MD],
+    'service.cancel_requested' => ['{{ service.product }} için iptal talebinizi aldık', <<<'MD'
+Merhaba {{ client.first_name }},
+
+**{{ cancellation.service }}** hizmetinin iptalini istediniz.
+
+Ne zaman: **{{ cancellation.when }}**
+
+Artık yenilenmez. Sona ermeden önce dosyalarınızın ve e-postalarınızın bir kopyasını alın, çünkü onunla birlikte silinirler.
+
+Fikrinizi mi değiştirdiniz veya bu siz değil miydiniz? Hizmet sona erene kadar talebi geri çekebilirsiniz:
+
+[Hizmetinizi açın]({{ service.url }})
+
+{{ company.name }}
+MD],
+    'service.cancel_declined' => ['{{ service.product }} iptal talebiniz hakkında', <<<'MD'
+Merhaba {{ client.first_name }},
+
+**{{ cancellation.service }}** hizmetini iptal etmedik. Devam eder ve eskisi gibi yenilenir.
+
+Size mesajımız:
+
+{{ cancellation.reply }}
+
+[Hizmetinizi açın]({{ service.url }})
+
+{{ company.name }}
+MD],
+    'service.cancelled' => ['{{ service.product }} iptal edildi', <<<'MD'
+Merhaba {{ client.first_name }},
+
+İstediğiniz gibi **{{ cancellation.service }}** iptal edildi. Artık yenilenmez.
+
+Bizimle olduğunuz için teşekkürler. İstediğiniz zaman yeniden sipariş verebilirsiniz:
+
+[Hesabınıza gidin]({{ client_area_url }})
+
+{{ company.name }}
+MD],
+    'admin.cancel_requested' => ['{{ client.name }}, {{ service.product }} hizmetini iptal etmek istiyor', <<<'MD'
+{{ client.name }}, **{{ cancellation.service }}** hizmetinin (hizmet #{{ service.id }}) iptalini istedi.
+
+Ne zaman: **{{ cancellation.when }}**
+
+Neden:
+
+{{ cancellation.reason }}
+
+Siz sonlandırana kadar hizmet çalışmaya devam eder.
+
+[Hizmeti aç]({{ admin_url }})
 MD],
     'ticket.opened' => ['[Talep #{{ ticket.number }}] {{ ticket.subject }}', <<<'MD'
 Merhaba {{ client.first_name }},

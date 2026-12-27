@@ -6,11 +6,14 @@ use App\Enums\TicketStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\TicketResource;
 use App\Models\Ticket;
+use App\Models\TicketAttachment;
 use App\Support\TicketDesk;
+use App\Tickets\Attachments;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class TicketController extends Controller
 {
@@ -28,7 +31,12 @@ class TicketController extends Controller
 
     public function show(Ticket $ticket): TicketResource
     {
-        return new TicketResource($ticket->load('department', 'replies.author'));
+        return new TicketResource($ticket->load('department', 'replies.author', 'replies.attachments'));
+    }
+
+    public function attachment(Ticket $ticket, TicketAttachment $attachment): StreamedResponse
+    {
+        return Attachments::download($ticket, $attachment);
     }
 
     /**
@@ -43,6 +51,6 @@ class TicketController extends Controller
 
         $desk->replyAsStaff($ticket, $request->user('admin'), $data['message'], TicketStatus::from($data['status'] ?? TicketStatus::Answered->value));
 
-        return (new TicketResource($ticket->fresh()->load('department', 'replies.author')))->response()->setStatusCode(201);
+        return (new TicketResource($ticket->fresh()->load('department', 'replies.author', 'replies.attachments')))->response()->setStatusCode(201);
     }
 }

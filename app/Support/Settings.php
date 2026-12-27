@@ -33,6 +33,8 @@ class Settings
         'billing.plan_changes' => true,
         // Clients add and remove extras (resource options) on their services and pay for the days left.
         'billing.resource_changes' => true,
+        // Clients ask to cancel a service from its page; staff end it.
+        'billing.cancellations' => true,
         // Payment gateway slugs in the order clients see them. Gateways not listed come last, by name.
         'billing.gateway_order' => [],
         // Knowledge base, announcements and the network status page. Servers are checked every 5 minutes.
@@ -49,6 +51,12 @@ class Settings
         'billing.autopay_retry_days' => [3, 7],
         'billing.autopay_offer_save' => true,
         'billing.autopay_card_notice' => true,
+        // Late fees (LateFees): off, percent or fixed. The amount is a percent, or money in the site's
+        // currency. Only invoices due on or after "from" get one; it is set when fees are turned on.
+        'billing.late_fee' => 'off',
+        'billing.late_fee_amount' => '5',
+        'billing.late_fee_days' => 7,
+        'billing.late_fee_from' => null,
 
         'currency.rates' => [],
 
@@ -214,6 +222,21 @@ class Settings
 
         // Chat apps. Telegram: a bot the owner makes with @BotFather. WhatsApp: Meta's Cloud API,
         // connected by QR code through the Nuvabill connect page, or by hand with the owner's own Meta app.
+        // Files on ticket messages, and the mailbox clients write to (App\Tickets\Mailbox).
+        'tickets.attachments' => true,
+        'tickets.attachment_mb' => 10,
+        'tickets.mail' => false,
+        'tickets.mail_address' => '',
+        'tickets.mail_host' => '',
+        'tickets.mail_port' => 993,
+        'tickets.mail_encryption' => 'ssl',
+        'tickets.mail_username' => '',
+        'tickets.mail_password' => '',
+        'tickets.mail_department' => null,
+        // Where reading goes on: the mailbox's own number (UIDVALIDITY) and the last email read.
+        'tickets.mail_validity' => null,
+        'tickets.mail_last_uid' => 0,
+
         'chat.telegram_token' => '',
         'chat.telegram_bot' => '',
         'chat.telegram_secret' => '',
@@ -275,7 +298,7 @@ class Settings
      *
      * @var list<string>
      */
-    public const SECRET_KEYS = ['license.white_label_key', 'mail.password', 'import.whmcs', 'import.connection', 'import.password_keys', 'social.google', 'social.github', 'social.facebook', 'security.captcha_secret', 'ai.key', 'chat.telegram_token', 'chat.telegram_secret', 'chat.telegram_group_code', 'chat.whatsapp_token', 'chat.whatsapp_app_secret', 'chat.whatsapp_webhook_key', 'push.vapid_private', 'marketplace.site_key', 'marketplace.cloudflare_token'];
+    public const SECRET_KEYS = ['license.white_label_key', 'mail.password', 'tickets.mail_password', 'import.whmcs', 'import.connection', 'import.password_keys', 'social.google', 'social.github', 'social.facebook', 'security.captcha_secret', 'ai.key', 'chat.telegram_token', 'chat.telegram_secret', 'chat.telegram_group_code', 'chat.whatsapp_token', 'chat.whatsapp_app_secret', 'chat.whatsapp_webhook_key', 'push.vapid_private', 'marketplace.site_key', 'marketplace.cloudflare_token'];
 
     /**
      * @var array<string, mixed>|null

@@ -2,9 +2,12 @@
     $start = $product->startingPrice($currency);
     $features = collect(\App\Seo\SeoText::featureLines($product->description))->take(6);
 @endphp
-<article class="plan">
+<article class="plan" @if ($product->is_recommended) data-recommended @endif>
     <div>
-        <h3><bdi>{{ $product->name }}</bdi></h3>
+        <div class="plan-name">
+            <h3><bdi>{{ $product->name }}</bdi></h3>
+            @if ($product->is_recommended)<x-pill tone="accent">{{ __('Recommended') }}</x-pill>@endif
+        </div>
         <p class="muted" style="margin:.2rem 0 0;font-size:.85rem">{{ $product->type->label() }}</p>
     </div>
     @if ($start)

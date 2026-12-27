@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class TicketReply extends Model
@@ -30,6 +31,27 @@ class TicketReply extends Model
     public function author(): MorphTo
     {
         return $this->morphTo();
+    }
+
+    /**
+     * @return HasMany<TicketAttachment, $this>
+     */
+    public function attachments(): HasMany
+    {
+        return $this->hasMany(TicketAttachment::class)->orderBy('id');
+    }
+
+    /**
+     * Where the message was written when it did not come from the site, for example "Telegram".
+     */
+    public function channelLabel(): ?string
+    {
+        return match ($this->channel) {
+            null => null,
+            'email' => __('Email'),
+            'whatsapp' => 'WhatsApp',
+            default => 'Telegram',
+        };
     }
 
     public function isFromStaff(): bool

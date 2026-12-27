@@ -170,6 +170,21 @@ class DefaultDataSeeder extends Seeder
                 {{ company.name }}
                 MD,
             ],
+            'invoice.late_fee' => [
+                'Late fee added',
+                'A late fee was added to invoice {{ invoice.number }}',
+                <<<'MD'
+                Hi {{ client.first_name }},
+
+                Invoice **{{ invoice.number }}** was due on {{ invoice.due_date }} and is still unpaid, so a late fee of **{{ late_fee }}** was added. The amount to pay is now **{{ invoice.balance }}**.
+
+                [Pay now]({{ invoice.url }})
+
+                Services with unpaid invoices are suspended after a few days. If you already paid, please ignore this email.
+
+                {{ company.name }}
+                MD,
+            ],
             'invoice.autopay_failed' => [
                 'Automatic payment failed',
                 'We could not charge your {{ payment_method.name }} for invoice {{ invoice.number }}',
@@ -390,6 +405,74 @@ class DefaultDataSeeder extends Seeder
                 [Renew {{ domain.name }}]({{ domain.url }})
 
                 {{ company.name }}
+                MD,
+            ],
+            'service.cancel_requested' => [
+                'Cancellation request received',
+                'We got your request to cancel {{ service.product }}',
+                <<<'MD'
+                Hi {{ client.first_name }},
+
+                You asked us to cancel **{{ cancellation.service }}**.
+
+                When: **{{ cancellation.when }}**
+
+                It no longer renews. Save a copy of your files and emails before it ends, because they are deleted with it.
+
+                Changed your mind, or was this not you? You can take the request back until the service ends:
+
+                [Open your service]({{ service.url }})
+
+                {{ company.name }}
+                MD,
+            ],
+            'service.cancel_declined' => [
+                'Cancellation request declined',
+                'About your request to cancel {{ service.product }}',
+                <<<'MD'
+                Hi {{ client.first_name }},
+
+                We did not cancel **{{ cancellation.service }}**. It stays on and renews as before.
+
+                Our message to you:
+
+                {{ cancellation.reply }}
+
+                [Open your service]({{ service.url }})
+
+                {{ company.name }}
+                MD,
+            ],
+            'service.cancelled' => [
+                'Service cancelled',
+                '{{ service.product }} is cancelled',
+                <<<'MD'
+                Hi {{ client.first_name }},
+
+                As you asked, **{{ cancellation.service }}** is now cancelled. It does not renew anymore.
+
+                Thank you for being with us. You can order again at any time:
+
+                [Go to your account]({{ client_area_url }})
+
+                {{ company.name }}
+                MD,
+            ],
+            'admin.cancel_requested' => [
+                'Staff: cancellation request',
+                '{{ client.name }} wants to cancel {{ service.product }}',
+                <<<'MD'
+                {{ client.name }} asked to cancel **{{ cancellation.service }}** (service #{{ service.id }}).
+
+                When: **{{ cancellation.when }}**
+
+                Reason:
+
+                {{ cancellation.reason }}
+
+                The service keeps running until you end it.
+
+                [Open the service]({{ admin_url }})
                 MD,
             ],
             'ticket.opened' => [

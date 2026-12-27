@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Billing\LateFees;
 use App\Http\Controllers\Controller;
+use App\Models\Automation;
 use App\Support\Activity;
 use App\Support\BrandIcon;
 use App\Support\Locales;
@@ -68,6 +70,9 @@ class SettingsController extends Controller
                 return mb_strtolower($name) === mb_strtolower($locale['native']) ? $locale['native'] : "{$locale['native']} · {$name}";
             })->all(),
             'icon' => ['own' => BrandIcon::name() !== null, 'url' => BrandIcon::url(), 'licensed' => app(WhiteLabel::class)->isActive()],
+            // An automation that adds fees too, so staff do not set up both by mistake.
+            'feeAutomation' => Automation::query()->where('is_active', true)->get()
+                ->first(fn (Automation $automation): bool => collect($automation->steps)->contains('type', 'add_fee')),
             'cronCommand' => '* * * * * cd '.base_path().' && '.PHP_BINARY.' artisan schedule:run >> /dev/null 2>&1',
         ]);
     }
@@ -86,6 +91,7 @@ class SettingsController extends Controller
             'payment_terms_days' => ['required', 'integer', 'between:0,90'],
             'plan_changes' => ['boolean'],
             'resource_changes' => ['boolean'],
+            'cancellations' => ['boolean'],
             'downgrade' => ['nullable', Rule::in(['credit', 'renewal'])],
             'panel_console' => ['boolean'],
             'panel_live_seconds' => ['nullable', 'integer', 'between:5,60'],
@@ -95,6 +101,9 @@ class SettingsController extends Controller
             'suspend_days' => ['required', 'integer', 'between:0,90'],
             'terminate_days' => ['required', 'integer', 'between:0,365'],
             'cancel_unpaid_days' => ['nullable', 'integer', 'between:0,365'],
+            'late_fee' => ['nullable', Rule::in(LateFees::KINDS)],
+            'late_fee_amount' => ['nullable', 'required_if:late_fee,percent,fixed', 'numeric', 'decimal:0,2', 'min:0.01', $request->input('late_fee') === 'percent' ? 'max:100' : 'max:100000'],
+            'late_fee_days' => ['nullable', 'required_if:late_fee,percent,fixed', 'integer', 'between:1,90'],
             'accent' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'theme' => ['required', Rule::in($themes->all()->keys()->all())],
             'terms_url' => ['nullable', 'url', 'max:255'],
@@ -117,6 +126,7 @@ class SettingsController extends Controller
             'billing.plan_changes' => (bool) ($data['plan_changes'] ?? false),
             // The form always sends these; a request without them keeps the saved choice.
             'billing.resource_changes' => $request->has('resource_changes') ? $request->boolean('resource_changes') : (bool) setting('billing.resource_changes'),
+            'billing.cancellations' => $request->has('cancellations') ? $request->boolean('cancellations') : (bool) setting('billing.cancellations'),
             'billing.downgrade' => $data['downgrade'] ?? setting('billing.downgrade'),
             'services.panel_console' => $request->has('panel_console') ? $request->boolean('panel_console') : (bool) setting('services.panel_console'),
             'services.panel_live_seconds' => (int) ($data['panel_live_seconds'] ?? setting('services.panel_live_seconds')),
@@ -129,6 +139,7 @@ class SettingsController extends Controller
             'automation.suspend_days' => (int) $data['suspend_days'],
             'automation.terminate_days' => (int) $data['terminate_days'],
             'orders.cancel_unpaid_days' => (int) ($data['cancel_unpaid_days'] ?? setting('orders.cancel_unpaid_days')),
+            ...$this->lateFeeSettings($data),
             'branding.accent' => strtoupper($data['accent']),
             'theme.active' => $data['theme'],
             'orders.accept_terms_url' => $data['terms_url'] ?? '',
@@ -140,6 +151,33 @@ class SettingsController extends Controller
         Activity::log('settings.updated', 'System settings changed');
 
         return back()->with('status', __('Settings saved.'));
+    }
+
+    /**
+     * The late fee settings to save. A request without them keeps the saved choice. Turning fees on
+     * starts with invoices due from today, so invoices that are late already stay as they are.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function lateFeeSettings(array $data): array
+    {
+        $kind = $data['late_fee'] ?? null;
+
+        if ($kind === null) {
+            return [];
+        }
+
+        return [
+            'billing.late_fee' => $kind,
+            'billing.late_fee_amount' => (string) ($data['late_fee_amount'] ?? setting('billing.late_fee_amount')),
+            'billing.late_fee_days' => (int) ($data['late_fee_days'] ?? setting('billing.late_fee_days')),
+            'billing.late_fee_from' => match (true) {
+                $kind === 'off' => null,
+                setting('billing.late_fee') === 'off' || blank(setting('billing.late_fee_from')) => today()->toDateString(),
+                default => setting('billing.late_fee_from'),
+            },
+        ];
     }
 
     public function updateMail(Request $request, Settings $settings): RedirectResponse

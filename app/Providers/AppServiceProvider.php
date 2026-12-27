@@ -5,7 +5,9 @@ namespace App\Providers;
 use App\Ai\TicketAssistant;
 use App\Automations\Registry;
 use App\Billing\Affiliates;
+use App\Billing\ServiceCancellationObserver;
 use App\Domains\Rdap;
+use App\Events\CancellationRequested;
 use App\Events\ClientRegistered;
 use App\Events\InvoicePaid;
 use App\Events\OrderPlaced;
@@ -45,6 +47,7 @@ use App\Support\Installation;
 use App\Support\ServicePanels;
 use App\Support\Settings;
 use App\Support\Themes;
+use App\Tickets\MailThread;
 use App\View\Composers\AdminLayoutComposer;
 use Closure;
 use Illuminate\Auth\Notifications\ResetPassword;
@@ -52,6 +55,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
+use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
@@ -73,6 +77,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(ServicePanels::class);
         $this->app->singleton(AttentionItems::class);
         $this->app->scoped(Seo::class);
+        $this->app->scoped(MailThread::class);
         $this->app->singleton(Registry::class);
         $this->app->singleton(Themes::class, fn (): Themes => new Themes(config('nuvabill.themes_path'), config('nuvabill.orderforms_path')));
         $this->app->singleton(ExtensionManager::class, fn (): ExtensionManager => new ExtensionManager(config('nuvabill.extensions_path')));
@@ -128,6 +133,7 @@ class AppServiceProvider extends ServiceProvider
 
         $this->app->make(Themes::class)->register();
         $this->app->make(ExtensionManager::class)->registerViews();
+        Service::observe(ServiceCancellationObserver::class);
 
         RateLimiter::for('api-v1', fn (Request $request): Limit => Limit::perMinute(120)->by($request->bearerToken() ? hash('sha256', $request->bearerToken()) : (string) $request->ip()));
         // Payment notifications: each one can make the gateway call its provider, so one sender cannot flood them.
@@ -214,10 +220,14 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(ServiceActivated::class, fn (ServiceActivated $event) => $fire('service.activated', $event->service));
         Event::listen(ServiceSuspended::class, fn (ServiceSuspended $event) => $fire('service.suspended', $event->service, 's'.$event->service->suspended_at?->timestamp));
         Event::listen(ServiceTerminated::class, fn (ServiceTerminated $event) => $fire('service.terminated', $event->service));
+        Event::listen(CancellationRequested::class, fn (CancellationRequested $event) => $fire('service.cancel_requested', $event->cancellation->service, 'c'.$event->cancellation->id));
         Event::listen(TicketOpened::class, fn (TicketOpened $event) => $fire('ticket.opened', $event->ticket));
         Event::listen(TicketReplied::class, fn (TicketReplied $event) => $event->reply->author_type === 'client'
             ? $fire('ticket.client_reply', $event->ticket, 'r'.$event->reply->id)
             : null);
+
+        // Emails about a ticket carry a reference, so clients can answer them by email.
+        Event::listen(MessageSending::class, fn (MessageSending $event) => $this->app->make(MailThread::class)->prepare($event));
 
         // AI help: translate new client messages for staff in the background.
         $translate = fn (TicketReply $reply) => rescue(function () use ($reply): void {

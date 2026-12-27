@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\Auth\TwoFactorChallengeController;
 use App\Http\Controllers\Admin\AutomationController;
 use App\Http\Controllers\Admin\AutoPayController;
 use App\Http\Controllers\Admin\BrandIconController;
+use App\Http\Controllers\Admin\CancellationController;
 use App\Http\Controllers\Admin\ChatSettingsController;
 use App\Http\Controllers\Admin\ClientContactController;
 use App\Http\Controllers\Admin\ClientController;
@@ -51,6 +52,7 @@ use App\Http\Controllers\Admin\QuoteController;
 use App\Http\Controllers\Admin\RegistrarController;
 use App\Http\Controllers\Admin\ResourceOptionController;
 use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\SavedReplyController;
 use App\Http\Controllers\Admin\SecurityController;
 use App\Http\Controllers\Admin\SeoRedirectController;
 use App\Http\Controllers\Admin\SeoSettingsController;
@@ -66,6 +68,7 @@ use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\TaxController;
 use App\Http\Controllers\Admin\TicketAiController;
 use App\Http\Controllers\Admin\TicketController;
+use App\Http\Controllers\Admin\TicketSettingsController;
 use App\Http\Controllers\Admin\TldPriceController;
 use App\Http\Controllers\Admin\TwoFactorStepUpController;
 use App\Http\Controllers\Admin\UpdateController;
@@ -178,6 +181,12 @@ Route::middleware(['auth:admin', 'auth.session', 'admin.can', 'admin.two-factor'
             ->whereIn('action', ['create', 'suspend', 'unsuspend', 'terminate', 'change-package'])
             ->name('services.module');
 
+        // Clients' requests to cancel a service. Only these staff steps end one.
+        Route::get('cancellations', [CancellationController::class, 'index'])->name('cancellations.index');
+        Route::post('cancellations/{cancellation}/confirm', [CancellationController::class, 'confirm'])->name('cancellations.confirm');
+        Route::post('cancellations/{cancellation}/decline', [CancellationController::class, 'decline'])->name('cancellations.decline');
+        Route::post('cancellations/{cancellation}/terminate', [CancellationController::class, 'terminate'])->name('cancellations.terminate');
+
         // The service's extras (resource options). A quote is maths only.
         Route::post('services/{service}/resources/quote', [ServiceResourceController::class, 'quote'])->middleware('throttle:60,1')->name('services.resources.quote');
         Route::post('services/{service}/resources', [ServiceResourceController::class, 'change'])->middleware('throttle:10,1')->name('services.resources.change');
@@ -283,6 +292,7 @@ Route::middleware(['auth:admin', 'auth.session', 'admin.can', 'admin.two-factor'
         Route::delete('clients/{client}/payment-methods/{paymentMethod}', [AutoPayController::class, 'forget'])->name('clients.payment-methods.destroy');
         Route::post('invoices/{invoice}/publish', [InvoiceController::class, 'publish'])->name('invoices.publish');
         Route::post('invoices/{invoice}/cancel', [InvoiceController::class, 'cancel'])->name('invoices.cancel');
+        Route::delete('invoices/{invoice}/late-fee', [InvoiceController::class, 'removeLateFee'])->name('invoices.late-fee.destroy');
         Route::post('invoices/{invoice}/email', [InvoiceController::class, 'email'])->name('invoices.email');
     });
 
@@ -293,9 +303,15 @@ Route::middleware(['auth:admin', 'auth.session', 'admin.can', 'admin.two-factor'
     Route::middleware('admin.can:support.manage')->group(function (): void {
         Route::get('tickets', [TicketController::class, 'index'])->name('tickets.index');
         Route::get('tickets/{ticket}', [TicketController::class, 'show'])->name('tickets.show');
+        Route::get('tickets/{ticket}/files/{attachment}', [TicketController::class, 'attachment'])->name('tickets.attachment');
         Route::post('tickets/{ticket}/reply', [TicketController::class, 'reply'])->name('tickets.reply');
         Route::post('tickets/{ticket}/close', [TicketController::class, 'close'])->name('tickets.close');
         Route::post('tickets/{ticket}/assign', [TicketController::class, 'assign'])->name('tickets.assign');
+
+        Route::get('saved-replies', [SavedReplyController::class, 'index'])->name('saved-replies.index');
+        Route::post('saved-replies', [SavedReplyController::class, 'store'])->name('saved-replies.store');
+        Route::put('saved-replies/{savedReply}', [SavedReplyController::class, 'update'])->name('saved-replies.update');
+        Route::delete('saved-replies/{savedReply}', [SavedReplyController::class, 'destroy'])->name('saved-replies.destroy');
 
         Route::middleware(['admin.can:ai.use', 'throttle:30,1'])->prefix('tickets/{ticket}/ai')->name('tickets.ai.')->group(function (): void {
             Route::post('summary', [TicketAiController::class, 'summary'])->name('summary');
@@ -437,6 +453,12 @@ Route::middleware(['auth:admin', 'auth.session', 'admin.can', 'admin.two-factor'
         Route::get('departments', [DepartmentController::class, 'index'])->name('departments.index');
         Route::post('departments', [DepartmentController::class, 'store'])->name('departments.store');
         Route::put('departments/{department}', [DepartmentController::class, 'update'])->name('departments.update');
+
+        Route::get('tickets', [TicketSettingsController::class, 'edit'])->name('tickets.edit');
+        Route::put('tickets/files', [TicketSettingsController::class, 'files'])->name('tickets.files');
+        Route::put('tickets/mailbox', [TicketSettingsController::class, 'mailbox'])->middleware('throttle:10,1')->name('tickets.mailbox');
+        Route::post('tickets/mailbox/check', [TicketSettingsController::class, 'check'])->middleware('throttle:10,1')->name('tickets.mailbox.check');
+        Route::delete('tickets/mailbox', [TicketSettingsController::class, 'disconnect'])->name('tickets.mailbox.disconnect');
 
         Route::get('activity', ActivityController::class)->name('activity');
 

@@ -46,5 +46,6 @@ Route::get('orders', [CatalogController::class, 'orders'])->middleware('admin.ca
 Route::middleware('admin.can:support.manage')->group(function (): void {
     Route::get('tickets', [TicketController::class, 'index'])->name('tickets.index');
     Route::get('tickets/{ticket}', [TicketController::class, 'show'])->name('tickets.show');
+    Route::get('tickets/{ticket}/attachments/{attachment}', [TicketController::class, 'attachment'])->name('tickets.attachment');
     Route::post('tickets/{ticket}/replies', [TicketController::class, 'reply'])->name('tickets.replies');
 });

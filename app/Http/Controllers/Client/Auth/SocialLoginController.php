@@ -16,6 +16,7 @@ use App\Models\SocialAccount;
 use App\Security\OwnerCheck;
 use App\Security\SignInLimiter;
 use App\Support\Activity;
+use App\Support\Locales;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -216,7 +217,7 @@ class SocialLoginController extends Controller
             'status' => ClientStatus::Active,
         ]);
 
-        $client->forceFill(['has_password' => false, 'email_verified_at' => $user->emailVerified ? now() : null])->save();
+        $client->forceFill(['has_password' => false, 'email_verified_at' => $user->emailVerified ? now() : null, 'language' => Locales::toSave()])->save();
 
         Activity::log('client.registered', "{$client->name} created an account with {$driver->name()}", $client, $client, $client);
         app(Affiliates::class)->recordReferral($client, request()->cookie(Affiliates::COOKIE));

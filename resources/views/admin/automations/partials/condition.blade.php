@@ -1,8 +1,9 @@
 {{-- One condition row. $model is the Alpine expression of the condition object, for example "condition". --}}
 <div class="automation-condition">
     <select class="select" aria-label="{{ __('What to check') }}" @change="choose({{ $model }}, $event.target.value)">
-        <template x-for="[key, field] in conditionFields()" :key="key">
-            <option :value="key" x-text="field.label" :selected="key === {{ $model }}.field"></option>
+        {{-- Not "field": inside a step, $model reads the step's own "field" variable. --}}
+        <template x-for="[key, check] in conditionFields()" :key="key">
+            <option :value="key" x-text="check.label" :selected="key === {{ $model }}.field"></option>
         </template>
     </select>
     <select class="select" aria-label="{{ __('How to compare') }}" x-model="{{ $model }}.operator">

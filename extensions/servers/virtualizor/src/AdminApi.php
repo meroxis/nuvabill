@@ -30,6 +30,16 @@ final class AdminApi
     public const REFUSED = 1;
 
     /**
+     * Exception code: no connection to Virtualizor.
+     */
+    public const UNREACHABLE = 2;
+
+    /**
+     * How long client pages leave a server alone that did not answer.
+     */
+    private const DOWN_SECONDS = 60;
+
+    /**
      * Virtualizor's Admin API port with SSL.
      */
     public const DEFAULT_PORT = 4085;
@@ -44,7 +54,7 @@ final class AdminApi
      * @param  array<string, mixed>  $post
      * @return array<string, mixed>
      */
-    public function call(?Server $server, array $query, array $post = [], int $timeout = 30): array
+    public function call(?Server $server, array $query, array $post = [], int $timeout = 30, int $connectTimeout = 10): array
     {
         if ($server === null) {
             throw new RuntimeException(__('No server is assigned.'));
@@ -54,13 +64,61 @@ final class AdminApi
         $query += ['api' => 'json', 'adminapikey' => (string) $server->api_token, 'adminapipass' => (string) $server->password];
 
         try {
-            $request = Http::timeout($timeout)->acceptJson()->asForm()->withoutRedirecting();
+            $request = Http::timeout($timeout)->connectTimeout(min($timeout, $connectTimeout))->acceptJson()->asForm()->withoutRedirecting();
             $response = $post === [] ? $request->get($url, $query) : $request->post($url.'?'.http_build_query($query), $post);
         } catch (Throwable) {
-            throw new RuntimeException(__('Could not connect to :host.', ['host' => $server->hostname]));
+            throw new RuntimeException(__('Could not connect to :host.', ['host' => $server->hostname]), self::UNREACHABLE);
         }
 
         return $this->answer($server, $response->json(), $response->status());
+    }
+
+    /**
+     * A call for a page the client waits for: short time limits, and no call at all while the
+     * server is left alone (see leaveAlone()), so an outage never holds up every page and with
+     * them the web server. Work such as creating a VPS never goes through here.
+     *
+     * @param  array<string, mixed>  $query
+     * @return array<string, mixed>
+     */
+    public function callForPage(?Server $server, array $query): array
+    {
+        $this->requireAnswering($server);
+
+        return $this->call($server, $query, timeout: 10, connectTimeout: 3);
+    }
+
+    /**
+     * Fail at once while the server is left alone (see leaveAlone()).
+     */
+    public function requireAnswering(?Server $server): void
+    {
+        if ($server !== null && Cache::has(self::downKey($server))) {
+            throw new RuntimeException(__('Could not connect to :host.', ['host' => $server->hostname]), self::UNREACHABLE);
+        }
+    }
+
+    /**
+     * Client pages leave the server alone for a minute when none of these reads got a connection.
+     * One failed read is not enough: the status call can time out while the others still answer.
+     */
+    public function leaveAlone(?Server $server, RuntimeException ...$failures): void
+    {
+        foreach ($failures as $failure) {
+            if ($failure->getCode() !== self::UNREACHABLE) {
+                return;
+            }
+        }
+
+        if ($server !== null) {
+            // add() keeps the first minute, so page views during the outage never make it longer.
+            Cache::add(self::downKey($server), true, self::DOWN_SECONDS);
+        }
+    }
+
+    private static function downKey(Server $server): string
+    {
+        return 'nuvabill.virtualizor.down.'.$server->id;
     }
 
     /**
@@ -120,9 +178,9 @@ final class AdminApi
      *
      * @return array<string, mixed>
      */
-    public function vpsInfo(?Server $server, string $vpsId): array
+    public function vpsInfo(?Server $server, string $vpsId, bool $forPage = false): array
     {
-        $info = $this->call($server, ['act' => 'vs', 'search' => 1, 'vpsid' => $vpsId, 'page' => 1, 'reslen' => 50])['vs'][$vpsId] ?? null;
+        $info = $this->{$forPage ? 'callForPage' : 'call'}($server, ['act' => 'vs', 'search' => 1, 'vpsid' => $vpsId, 'page' => 1, 'reslen' => 50])['vs'][$vpsId] ?? null;
 
         return is_array($info) && (string) ($info['vpsid'] ?? $vpsId) === $vpsId ? $info : [];
     }
@@ -133,9 +191,9 @@ final class AdminApi
      *
      * @return array<string, mixed>
      */
-    public function vpsStatus(?Server $server, string $vpsId): array
+    public function vpsStatus(?Server $server, string $vpsId, bool $forPage = false): array
     {
-        return (array) ($this->call($server, ['act' => 'vs', 'vs_status' => $vpsId])['status'][$vpsId] ?? []);
+        return (array) ($this->{$forPage ? 'callForPage' : 'call'}($server, ['act' => 'vs', 'vs_status' => $vpsId])['status'][$vpsId] ?? []);
     }
 
     /**

@@ -113,6 +113,17 @@ MD],
 
 {{ company.name }}
 MD],
+    'invoice.late_fee' => ['К счёту {{ invoice.number }} добавлен штраф за просрочку', <<<'MD'
+Здравствуйте, {{ client.first_name }}!
+
+Счёт **{{ invoice.number }}** нужно было оплатить до {{ invoice.due_date }}, но он всё ещё не оплачен, поэтому добавлен штраф за просрочку: **{{ late_fee }}**. Теперь к оплате **{{ invoice.balance }}**.
+
+[Оплатить сейчас]({{ invoice.url }})
+
+Услуги с неоплаченными счетами приостанавливаются через несколько дней. Если вы уже оплатили, просто не обращайте внимания на это письмо.
+
+{{ company.name }}
+MD],
     'service.welcome' => ['Ваш {{ service.product }} готов', <<<'MD'
 Здравствуйте, {{ client.first_name }}!
 
@@ -245,6 +256,58 @@ MD],
 [Продлить {{ domain.name }}]({{ domain.url }})
 
 {{ company.name }}
+MD],
+    'service.cancel_requested' => ['Мы получили ваш запрос на отмену {{ service.product }}', <<<'MD'
+Здравствуйте, {{ client.first_name }}!
+
+Вы попросили отменить **{{ cancellation.service }}**.
+
+Когда: **{{ cancellation.when }}**
+
+Услуга больше не продлевается. Сохраните копию файлов и писем до её окончания: они удаляются вместе с ней.
+
+Передумали или это были не вы? Запрос можно отозвать, пока услуга не закончилась:
+
+[Открыть услугу]({{ service.url }})
+
+{{ company.name }}
+MD],
+    'service.cancel_declined' => ['О вашем запросе на отмену {{ service.product }}', <<<'MD'
+Здравствуйте, {{ client.first_name }}!
+
+Мы не отменили **{{ cancellation.service }}**. Услуга остаётся и продлевается как раньше.
+
+Наше сообщение для вас:
+
+{{ cancellation.reply }}
+
+[Открыть услугу]({{ service.url }})
+
+{{ company.name }}
+MD],
+    'service.cancelled' => ['{{ service.product }}: услуга отменена', <<<'MD'
+Здравствуйте, {{ client.first_name }}!
+
+Как вы просили, услуга **{{ cancellation.service }}** отменена. Она больше не продлевается.
+
+Спасибо, что были с нами. Вы можете сделать новый заказ в любое время:
+
+[Перейти в аккаунт]({{ client_area_url }})
+
+{{ company.name }}
+MD],
+    'admin.cancel_requested' => ['{{ client.name }} хочет отменить {{ service.product }}', <<<'MD'
+{{ client.name }} просит отменить **{{ cancellation.service }}** (услуга № {{ service.id }}).
+
+Когда: **{{ cancellation.when }}**
+
+Причина:
+
+{{ cancellation.reason }}
+
+Услуга работает, пока вы её не завершите.
+
+[Открыть услугу]({{ admin_url }})
 MD],
     'ticket.opened' => ['[Тикет № {{ ticket.number }}] {{ ticket.subject }}', <<<'MD'
 Здравствуйте, {{ client.first_name }}!

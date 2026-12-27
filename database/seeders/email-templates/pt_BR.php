@@ -113,6 +113,17 @@ Serviços com faturas em aberto são suspensos depois de alguns dias. Se você j
 
 {{ company.name }}
 MD],
+    'invoice.late_fee' => ['Multa por atraso adicionada à fatura {{ invoice.number }}', <<<'MD'
+Olá, {{ client.first_name }},
+
+A fatura **{{ invoice.number }}** venceu em {{ invoice.due_date }} e ainda não foi paga, por isso foi adicionada uma multa por atraso de **{{ late_fee }}**. O valor a pagar agora é **{{ invoice.balance }}**.
+
+[Pagar agora]({{ invoice.url }})
+
+Serviços com faturas em aberto são suspensos depois de alguns dias. Se você já pagou, ignore este e-mail.
+
+{{ company.name }}
+MD],
     'service.welcome' => ['Seu {{ service.product }} está pronto', <<<'MD'
 Olá, {{ client.first_name }},
 
@@ -245,6 +256,58 @@ Se quiser mantê-lo, renove agora. Um domínio vencido para de funcionar e outra
 [Renovar {{ domain.name }}]({{ domain.url }})
 
 {{ company.name }}
+MD],
+    'service.cancel_requested' => ['Recebemos seu pedido para cancelar {{ service.product }}', <<<'MD'
+Olá, {{ client.first_name }},
+
+Você pediu o cancelamento de **{{ cancellation.service }}**.
+
+Quando: **{{ cancellation.when }}**
+
+Ele não será mais renovado. Salve uma cópia dos seus arquivos e e-mails antes do fim, porque eles são excluídos junto.
+
+Mudou de ideia, ou não foi você? Você pode retirar o pedido até o serviço terminar:
+
+[Abrir seu serviço]({{ service.url }})
+
+{{ company.name }}
+MD],
+    'service.cancel_declined' => ['Sobre seu pedido para cancelar {{ service.product }}', <<<'MD'
+Olá, {{ client.first_name }},
+
+Não cancelamos **{{ cancellation.service }}**. Ele continua e é renovado como antes.
+
+Nossa mensagem para você:
+
+{{ cancellation.reply }}
+
+[Abrir seu serviço]({{ service.url }})
+
+{{ company.name }}
+MD],
+    'service.cancelled' => ['{{ service.product }} foi cancelado', <<<'MD'
+Olá, {{ client.first_name }},
+
+Como você pediu, **{{ cancellation.service }}** foi cancelado. Ele não será mais renovado.
+
+Obrigado por ter estado conosco. Você pode contratar de novo a qualquer momento:
+
+[Ir para sua conta]({{ client_area_url }})
+
+{{ company.name }}
+MD],
+    'admin.cancel_requested' => ['{{ client.name }} quer cancelar {{ service.product }}', <<<'MD'
+{{ client.name }} pediu o cancelamento de **{{ cancellation.service }}** (serviço nº {{ service.id }}).
+
+Quando: **{{ cancellation.when }}**
+
+Motivo:
+
+{{ cancellation.reason }}
+
+O serviço continua funcionando até você encerrá-lo.
+
+[Abrir o serviço]({{ admin_url }})
 MD],
     'ticket.opened' => ['[Ticket nº {{ ticket.number }}] {{ ticket.subject }}', <<<'MD'
 Olá, {{ client.first_name }},

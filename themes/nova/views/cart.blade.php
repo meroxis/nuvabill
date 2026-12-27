@@ -31,7 +31,7 @@
                                     <div style="font-size:.85rem;color:var(--nb-good)">{{ __('Coupon: -:amount', ['amount' => money($line->discount, $currency)]) }}</div>
                                 @endif
                             </td>
-                            <td class="end num">{{ money($line->dueToday(), $currency) }}</td>
+                            <td class="end num">{{ money($line->subtotal(), $currency) }}</td>
                             <td class="end">
                                 <form method="POST" action="{{ route('cart.destroy', $line->index) }}">
                                     @csrf
@@ -54,6 +54,9 @@
                     <div class="summary-row"><span>{{ $tax['inclusive'] ? __(':tax included', ['tax' => $tax['label']]) : $tax['label'] }}</span><span class="num">{{ money($tax['tax'], $currency) }}</span></div>
                 @endif
                 <div class="summary-row total"><span>{{ __('Total due today') }}</span><span class="num">{{ money($total, $currency) }}</span></div>
+                @foreach ($renewals ?? [] as $renewal)
+                    <p class="muted summary-note" style="margin:0"><bdi>{{ $renewal }}</bdi></p>
+                @endforeach
                 <a class="btn btn-primary btn-block" href="{{ route('checkout.show') }}">{{ __('Continue to checkout') }}</a>
                 <a class="btn btn-block btn-ghost" href="{{ route('store.index') }}">{{ __('Keep shopping') }}</a>
             </aside>

@@ -6,6 +6,7 @@ use App\Billing\AutoPay;
 use App\Billing\CreditNotes;
 use App\Billing\InvoiceManager;
 use App\Billing\InvoicePdf;
+use App\Billing\LateFees;
 use App\Billing\PaymentRecorder;
 use App\Billing\RefundIssuer;
 use App\Billing\SavedMethods;
@@ -274,6 +275,20 @@ class InvoiceController extends Controller
         return back()->with('status', $paid > 0
             ? __('Invoice cancelled. The :amount paid on it went back to the client\'s wallet.', ['amount' => money($paid, $invoice->currency)])
             : __('Invoice cancelled.'));
+    }
+
+    /**
+     * Take the late fee off, for example after the client called about it.
+     */
+    public function removeLateFee(Invoice $invoice, LateFees $lateFees): RedirectResponse
+    {
+        if ($invoice->autopay_pending !== null) {
+            return back()->with('error', __('A payment for this invoice is still being checked. Try again when it is finished.'));
+        }
+
+        return $lateFees->remove($invoice)
+            ? back()->with('status', __('Late fee removed. It is not added to this invoice again.'))
+            : back()->with('error', __('This invoice has no late fee to remove.'));
     }
 
     public function email(Invoice $invoice, TemplateMailer $mailer): RedirectResponse

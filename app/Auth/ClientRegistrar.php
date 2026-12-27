@@ -9,6 +9,7 @@ use App\Mail\TemplateMailer;
 use App\Models\Client;
 use App\Support\Activity;
 use App\Support\Countries;
+use App\Support\Locales;
 use Closure;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -70,6 +71,9 @@ class ClientRegistrar
             'currency' => setting('billing.currency'),
             'status' => ClientStatus::Active,
         ]);
+
+        // The emails of this order or sign-up already come in the language of the page.
+        $client->forceFill(['language' => Locales::toSave()])->save();
 
         Activity::log('client.registered', "{$client->name} created an account", $client, $client, $client);
         app(Affiliates::class)->recordReferral($client, request()->cookie(Affiliates::COOKIE));

@@ -42,6 +42,7 @@ class PaymentMethodController extends Controller
             'services' => $default === null ? collect() : $client->services()
                 ->with('product')
                 ->where('status', ServiceStatus::Active)
+                ->whereDoesntHave('liveCancellation')
                 ->where('recurring_amount', '>', 0)
                 ->whereNotNull('next_due_date')
                 ->orderBy('next_due_date')

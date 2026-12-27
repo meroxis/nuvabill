@@ -250,6 +250,7 @@ Nuvabill sends these events from `App\Events`. Each one gives you the objects in
 | `ServiceActivated` | `$service` | A service is set up for the first time. |
 | `ServiceSuspended` | `$service` | A service is suspended. |
 | `ServiceTerminated` | `$service` | A service is ended. |
+| `CancellationRequested` | `$cancellation` | A client asks to cancel a service. It still runs until staff end it. |
 | `TicketOpened` | `$ticket`, `$message` | A ticket is opened. |
 | `TicketReplied` | `$ticket`, `$reply` | Someone replies to a ticket. `$reply->isFromStaff()` tells you who. |
 | `DedicatedServerActivated` (0.7.0+) | `$machine`, `$service` | A dedicated server is handed to a client. |

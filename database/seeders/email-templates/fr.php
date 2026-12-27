@@ -113,6 +113,17 @@ Les services avec des factures impayées sont suspendus après quelques jours. S
 
 {{ company.name }}
 MD],
+    'invoice.late_fee' => ['Frais de retard ajoutés à la facture {{ invoice.number }}', <<<'MD'
+Bonjour {{ client.first_name }},
+
+La facture **{{ invoice.number }}** était à régler le {{ invoice.due_date }} et n’est toujours pas payée. Des frais de retard de **{{ late_fee }}** ont donc été ajoutés. Le montant à payer est maintenant de **{{ invoice.balance }}**.
+
+[Payer maintenant]({{ invoice.url }})
+
+Les services avec des factures impayées sont suspendus après quelques jours. Si vous avez déjà payé, ignorez cet e-mail.
+
+{{ company.name }}
+MD],
     'service.welcome' => ['Votre {{ service.product }} est prêt', <<<'MD'
 Bonjour {{ client.first_name }},
 
@@ -245,6 +256,58 @@ Si vous voulez le garder, renouvelez-le maintenant. Un domaine expiré ne foncti
 [Renouveler {{ domain.name }}]({{ domain.url }})
 
 {{ company.name }}
+MD],
+    'service.cancel_requested' => ['Nous avons reçu votre demande de résiliation de {{ service.product }}', <<<'MD'
+Bonjour {{ client.first_name }},
+
+Vous nous avez demandé de résilier **{{ cancellation.service }}**.
+
+Quand : **{{ cancellation.when }}**
+
+Il ne se renouvelle plus. Gardez une copie de vos fichiers et e-mails avant la fin, car ils sont supprimés avec lui.
+
+Vous avez changé d'avis, ou ce n'était pas vous ? Vous pouvez retirer la demande jusqu'à la fin du service :
+
+[Ouvrir votre service]({{ service.url }})
+
+{{ company.name }}
+MD],
+    'service.cancel_declined' => ['À propos de votre demande de résiliation de {{ service.product }}', <<<'MD'
+Bonjour {{ client.first_name }},
+
+Nous n'avons pas résilié **{{ cancellation.service }}**. Il continue et se renouvelle comme avant.
+
+Notre message pour vous :
+
+{{ cancellation.reply }}
+
+[Ouvrir votre service]({{ service.url }})
+
+{{ company.name }}
+MD],
+    'service.cancelled' => ['{{ service.product }} est résilié', <<<'MD'
+Bonjour {{ client.first_name }},
+
+Comme demandé, **{{ cancellation.service }}** est maintenant résilié. Il ne se renouvelle plus.
+
+Merci d'avoir été avec nous. Vous pouvez commander à nouveau à tout moment :
+
+[Aller à votre compte]({{ client_area_url }})
+
+{{ company.name }}
+MD],
+    'admin.cancel_requested' => ['{{ client.name }} veut résilier {{ service.product }}', <<<'MD'
+{{ client.name }} a demandé la résiliation de **{{ cancellation.service }}** (service n° {{ service.id }}).
+
+Quand : **{{ cancellation.when }}**
+
+Motif :
+
+{{ cancellation.reason }}
+
+Le service continue de fonctionner jusqu'à ce que vous y mettiez fin.
+
+[Ouvrir le service]({{ admin_url }})
 MD],
     'ticket.opened' => ['[Ticket n° {{ ticket.number }}] {{ ticket.subject }}', <<<'MD'
 Bonjour {{ client.first_name }},

@@ -5,6 +5,7 @@ namespace App\Billing;
 use App\Models\CreditNote;
 use App\Models\Invoice;
 use App\Models\Quote;
+use App\Support\ArabicText;
 use App\Support\Branding;
 use App\Support\Locales;
 use Dompdf\Dompdf;
@@ -12,7 +13,8 @@ use Dompdf\Options;
 
 /**
  * Renders invoices, credit notes and quotes as PDF files, in the client's language. Arabic, Kurdish and Chinese PDFs
- * stay in English: the PDF engine cannot join Arabic letters or draw Chinese ones.
+ * stay in English: the PDF engine cannot wrap right-to-left text or draw Chinese letters. Arabic and Kurdish names
+ * and addresses in them are drawn correctly (see ArabicText).
  */
 class InvoicePdf
 {
@@ -48,7 +50,7 @@ class InvoicePdf
         $options->setDefaultFont('DejaVu Sans');
 
         $dompdf = new Dompdf($options);
-        $dompdf->loadHtml($html, 'UTF-8');
+        $dompdf->loadHtml(ArabicText::inHtml($html), 'UTF-8');
         $dompdf->setPaper('A4');
         $dompdf->render();
 

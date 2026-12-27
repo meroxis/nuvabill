@@ -63,6 +63,8 @@ class PaymentStarter
         return redirect()->route('client.invoices.show', $invoice)->with('payment_instructions', Str::markdown((string) $start->instructions, [
             'html_input' => 'escape',
             'allow_unsafe_links' => false,
+            // Bank details are typed one per line, and stay that way.
+            'renderer' => ['soft_break' => "<br>\n"],
         ]));
     }
 }

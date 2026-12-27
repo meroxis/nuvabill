@@ -12,7 +12,7 @@
 
     @include('admin.support.nav')
 
-    <div class="grid-2" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:start">
+    <div class="grid-2" style="--grid-2-columns:minmax(0,2fr) minmax(0,1fr);align-items:start">
         <div style="display:grid;gap:14px">
             <section class="card card-flush">
                 <div class="card-header"><h2>{{ __('Open') }}</h2></div>

@@ -239,6 +239,7 @@ All events are in the `App\Events` namespace. Their properties are public.
 | `ServiceActivated` | `$service` (Service) | A service is set up for the first time. | |
 | `ServiceSuspended` | `$service` (Service) | A service is suspended. | |
 | `ServiceTerminated` | `$service` (Service) | A service is terminated. | |
+| `CancellationRequested` | `$cancellation` (CancellationRequest) | A client asks to cancel a service. It still runs until staff end it. | |
 | `TicketOpened` | `$ticket` (Ticket), `$message` (TicketReply) | A ticket is opened. | |
 | `TicketReplied` | `$ticket` (Ticket), `$reply` (TicketReply) | Someone replies to a ticket. | |
 | `DedicatedServerActivated` | `$machine` (Machine), `$service` (Service) | A machine is given to a service. | 0.7.0 |

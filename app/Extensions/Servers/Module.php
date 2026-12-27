@@ -5,6 +5,7 @@ namespace App\Extensions\Servers;
 use App\Contracts\ServerModule;
 use App\Extensions\ExtensionManifest;
 use App\Models\Service;
+use App\Support\Activity;
 
 /**
  * Base class for server module extensions.
@@ -49,6 +50,17 @@ abstract class Module implements ServerModule
     public function hasLoginLink(): bool
     {
         return true;
+    }
+
+    /**
+     * For loginUrl(): write why there is no sign-in link to the activity log, and give back null. The
+     * client only sees a general message. Never pass a link, session, password or token in the reason.
+     */
+    protected function loginFailed(Service $service, string $reason): null
+    {
+        Activity::log('service.module_failed', "Panel sign-in for service #{$service->id} ({$service->label()}) failed: {$reason}", $service);
+
+        return null;
     }
 
     /**

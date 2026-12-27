@@ -113,6 +113,17 @@ Dienste mit offenen Rechnungen werden nach einigen Tagen gesperrt. Wenn Sie scho
 
 {{ company.name }}
 MD],
+    'invoice.late_fee' => ['Mahngebühr zu Rechnung {{ invoice.number }} hinzugefügt', <<<'MD'
+Hallo {{ client.first_name }},
+
+Rechnung **{{ invoice.number }}** war am {{ invoice.due_date }} fällig und ist noch offen. Deshalb kommt eine Mahngebühr von **{{ late_fee }}** dazu. Zu zahlen sind jetzt **{{ invoice.balance }}**.
+
+[Jetzt bezahlen]({{ invoice.url }})
+
+Dienste mit offenen Rechnungen werden nach einigen Tagen gesperrt. Wenn Sie schon bezahlt haben, ignorieren Sie diese E-Mail bitte.
+
+{{ company.name }}
+MD],
     'service.welcome' => ['Ihr {{ service.product }} ist bereit', <<<'MD'
 Hallo {{ client.first_name }},
 
@@ -245,6 +256,58 @@ Wenn Sie sie behalten möchten, verlängern Sie sie jetzt. Eine abgelaufene Doma
 [{{ domain.name }} verlängern]({{ domain.url }})
 
 {{ company.name }}
+MD],
+    'service.cancel_requested' => ['Wir haben Ihre Kündigungsanfrage für {{ service.product }} erhalten', <<<'MD'
+Hallo {{ client.first_name }},
+
+Sie möchten **{{ cancellation.service }}** kündigen.
+
+Wann: **{{ cancellation.when }}**
+
+Der Dienst verlängert sich nicht mehr. Sichern Sie Ihre Dateien und E-Mails, bevor er endet, denn sie werden mit ihm gelöscht.
+
+Haben Sie es sich anders überlegt, oder waren Sie das nicht? Sie können die Anfrage zurückziehen, bis der Dienst endet:
+
+[Ihren Dienst öffnen]({{ service.url }})
+
+{{ company.name }}
+MD],
+    'service.cancel_declined' => ['Zu Ihrer Kündigungsanfrage für {{ service.product }}', <<<'MD'
+Hallo {{ client.first_name }},
+
+Wir haben **{{ cancellation.service }}** nicht gekündigt. Der Dienst bleibt bestehen und verlängert sich wie bisher.
+
+Unsere Nachricht an Sie:
+
+{{ cancellation.reply }}
+
+[Ihren Dienst öffnen]({{ service.url }})
+
+{{ company.name }}
+MD],
+    'service.cancelled' => ['{{ service.product }} ist gekündigt', <<<'MD'
+Hallo {{ client.first_name }},
+
+Wie gewünscht ist **{{ cancellation.service }}** jetzt gekündigt und verlängert sich nicht mehr.
+
+Danke, dass Sie bei uns waren. Sie können jederzeit wieder bestellen:
+
+[Zu Ihrem Konto]({{ client_area_url }})
+
+{{ company.name }}
+MD],
+    'admin.cancel_requested' => ['{{ client.name }} möchte {{ service.product }} kündigen', <<<'MD'
+{{ client.name }} möchte **{{ cancellation.service }}** (Dienst #{{ service.id }}) kündigen.
+
+Wann: **{{ cancellation.when }}**
+
+Grund:
+
+{{ cancellation.reason }}
+
+Der Dienst läuft weiter, bis Sie ihn beenden.
+
+[Dienst öffnen]({{ admin_url }})
 MD],
     'ticket.opened' => ['[Ticket #{{ ticket.number }}] {{ ticket.subject }}', <<<'MD'
 Hallo {{ client.first_name }},

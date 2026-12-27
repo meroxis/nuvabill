@@ -207,7 +207,7 @@ class Cart
                 );
             })
             ->filter()
-            ->map(fn (CartLine $line): CartLine => $coupon === null ? $line : $line->withDiscount($this->discountFor($coupon, $line)))
+            ->map(fn (CartLine $line): CartLine => $coupon === null ? $line : $line->withDiscount($this->discountFor($coupon, $line), renews: $coupon->recurring === Coupon::RECURRING_EVERY))
             ->values();
     }
 

@@ -24,6 +24,7 @@ class ProductResource extends JsonResource
             'type' => $this->type->value,
             'description' => $this->description,
             'visible' => (bool) $this->is_visible,
+            'recommended' => (bool) $this->is_recommended,
             'taxable' => (bool) $this->taxable,
             'prices' => $this->whenLoaded('prices', fn () => $this->prices->map(fn ($price): array => [
                 'currency' => $price->currency,

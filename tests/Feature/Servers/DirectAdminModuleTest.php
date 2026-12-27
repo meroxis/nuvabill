@@ -125,13 +125,16 @@ class DirectAdminModuleTest extends TestCase
 
     public function test_clients_get_a_one_time_login_link_as_their_own_user(): void
     {
-        Http::fake(['*/api/login/url' => Http::response(['url' => 'https://da.example.test:2222/api/login/url?key=abc'])]);
+        Http::fake(['*/api/login-keys/urls' => Http::response(['url' => 'https://da.example.test:2222/api/login/url?key=abc'])]);
 
         $service = $this->directAdminService(Server::factory()->directadmin()->create(), ['username' => 'razacc']);
 
         $this->assertSame('https://da.example.test:2222/api/login/url?key=abc', app(Provisioner::class)->loginUrl($service));
 
-        Http::assertSent(fn (Request $request): bool => $request->header('Authorization')[0] === 'Basic '.base64_encode('admin|razacc:TESTTOKEN123'));
+        Http::assertSent(fn (Request $request): bool => $request->method() === 'POST'
+            && $request->header('Authorization')[0] === 'Basic '.base64_encode('admin|razacc:TESTTOKEN123')
+            && $request->data() === ['allowNetworks' => [], 'currentPassword' => 'TESTTOKEN123']);
+        $this->assertDatabaseMissing('activity_logs', ['action' => 'service.module_failed']);
     }
 
     public function test_directadmin_usernames_follow_directadmin_rules(): void

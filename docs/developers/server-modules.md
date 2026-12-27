@@ -103,7 +103,7 @@ put them in a message.
 | `productFields(): array` | `[]` | Ask for product settings, such as the package name. See [Product settings](#product-settings). |
 | `serverHelp(): string` | `''` | Explain on the server form which login staff should enter. Plain text. |
 | `changePackage(Service $service): ModuleResult` | Fails with "This module cannot change packages." | Move the account to the product's new package after an upgrade or downgrade. |
-| `loginUrl(Service $service): ?string` | `null` | Return a one-time link that signs the client in to the panel. |
+| `loginUrl(Service $service): ?string` | `null` | Return a one-time link that signs the client in to the panel. When there is none, `return $this->loginFailed($service, 'The reason');` writes the reason to the activity log for staff and gives back `null`. Never put a link, password or token in it. |
 | `hasLoginLink(): bool` | `true` | Return `false` when your panel has no client login, so the "Open control panel" button is hidden. This method is on `Module` only, not on the `ServerModule` interface. |
 
 ### Results: `ModuleResult`
@@ -123,6 +123,8 @@ What core does with the `data` array:
   you need later, such as the account ID on the server. Read them back with `moduleValue()`.
 - On a failed result, `['busy' => true]` means "the server was busy and nothing changed". For unsuspend and package
   changes, core then tries again later in a background job. For other actions it is shown as a normal failure.
+- On a good `testConnection()` result, `['warning' => true]` shows the message as a warning: the login works, but staff
+  should fix something, such as a missing permission.
 
 If one of these methods throws an exception, core catches it. It writes the exception to the log and turns it into a
 failed result **with the exception's message**. Staff can see that message. So never put a password, key, token or

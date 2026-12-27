@@ -60,6 +60,7 @@ class Invoice extends Model
             'paid_at' => 'datetime',
             'last_reminder_at' => 'datetime',
             'reminder_count' => 'integer',
+            'late_fee_at' => 'datetime',
             'autopay_attempts' => 'integer',
             'autopay_retry_at' => 'datetime',
             'autopay_notice_at' => 'datetime',

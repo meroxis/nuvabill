@@ -71,6 +71,7 @@
                 @if ($instructions)
                     <div class="flash" data-tone="info" style="display:block">
                         <div class="prose-sm">{!! $instructions !!}</div>
+                        <p style="margin:.6rem 0 0">{{ __('Now send the money. We mark this invoice as paid and email you when it arrives.') }}</p>
                     </div>
                 @endif
 
