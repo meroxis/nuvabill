@@ -168,6 +168,10 @@ class TicketDesk
     private function addReply(Ticket $ticket, Client|Admin $author, string $message, array $files = [], ?string $channel = null): TicketReply
     {
         return DB::transaction(function () use ($ticket, $author, $message, $files, $channel): TicketReply {
+            if ($author instanceof Client && $files !== []) {
+                Attachments::holdDailyLimit($author, $files);
+            }
+
             $reply = $ticket->replies()->create([
                 'author_type' => $author->getMorphClass(),
                 'author_id' => $author->getKey(),

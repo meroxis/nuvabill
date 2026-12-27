@@ -16,6 +16,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 use ZipArchive;
@@ -153,6 +154,15 @@ class TicketAttachmentsTest extends TestCase
 
         $this->attach('a.txt', 'a')->update(['size' => Attachments::CLIENT_BYTES_PER_DAY]);
         $send([UploadedFile::fake()->createWithContent('b.txt', 'b')])->assertSessionHasErrors('files');
+
+        // Checked once more while saving, for replies that were all let in at the same moment.
+        try {
+            $this->attach('c.txt', 'c');
+            $this->fail('The daily limit was passed.');
+        } catch (ValidationException) {
+            $this->assertSame(1, $this->ticket->replies()->whereHas('attachments')->count());
+        }
+
         $this->travel(25)->hours();
         $send([UploadedFile::fake()->createWithContent('b.txt', 'b')])->assertSessionHasNoErrors();
     }

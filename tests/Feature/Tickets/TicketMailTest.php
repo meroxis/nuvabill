@@ -9,10 +9,12 @@ use App\Models\TicketAttachment;
 use App\Models\TicketDepartment;
 use App\Models\TicketEmail;
 use App\Support\AttentionList;
+use App\Support\ClientPrivacy;
 use App\Support\TicketDesk;
 use App\Tickets\DkimVerifier;
 use App\Tickets\Mailbox;
 use App\Tickets\MailIntake;
+use DateTimeInterface;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
@@ -326,6 +328,37 @@ class TicketMailTest extends TestCase
         $this->assertSame(['First', 'Second'], Ticket::query()->orderBy('id')->pluck('subject')->all());
     }
 
+    public function test_a_long_backlog_in_a_renumbered_mailbox_is_read_but_older_emails_are_not(): void
+    {
+        $this->artisan('nuvabill:ticket-mail');
+        $this->travel(3)->days();
+        $old = $this->email('Before the mailbox was connected', 'Old')->date(now()->subDays(30));
+        $this->mailbox->validity = 2;
+        $this->mailbox->emails = [1 => $this->signed($old), 2 => $this->signed($this->email('Missed', 'Missed'))];
+
+        foreach (range(3, 70) as $uid) {
+            $this->mailbox->emails[$uid] = $this->email("Spam {$uid}", 'Spam', 'x@evil.test')->toString();
+        }
+
+        $this->artisan('nuvabill:ticket-mail');
+        $this->artisan('nuvabill:ticket-mail');
+
+        $this->assertSame(['Missed'], Ticket::query()->pluck('subject')->all());
+        $this->assertSame(69, TicketEmail::query()->count());
+    }
+
+    public function test_the_email_log_goes_with_the_client_after_their_address_changed(): void
+    {
+        $this->receive($this->email('Not signed', 'Hi')->toString());
+        $this->client->update(['email' => 'new@client.test']);
+        $privacy = app(ClientPrivacy::class);
+
+        $this->assertSame(['dana@client.test', 'Not signed', 'unconfirmed'], array_slice(array_values($privacy->export($this->client->fresh())['ticket_emails'][0]), 0, 3));
+
+        $privacy->erase($this->client->fresh(), Admin::factory()->create());
+        $this->assertSame(0, TicketEmail::query()->count());
+    }
+
     public function test_staff_see_when_the_mailbox_stays_broken(): void
     {
         $this->signInAdmin();
@@ -452,6 +485,13 @@ class FakeMailbox extends Mailbox
     public function after(int $uid, int $limit): array
     {
         return array_slice(array_values(array_filter(array_keys($this->emails), fn (int $found): bool => $found > $uid)), 0, $limit);
+    }
+
+    public function firstSentSince(DateTimeInterface $day): ?int
+    {
+        $dates = array_map(fn (string $source): int => preg_match('/^Date: (.+)$/m', $source, $match) === 1 ? (int) strtotime($match[1]) : 0, $this->emails);
+
+        return array_key_first(array_filter($dates, fn (int $date): bool => $date >= $day->getTimestamp()));
     }
 
     public function size(int $uid): int
