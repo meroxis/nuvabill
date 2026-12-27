@@ -128,6 +128,7 @@ class Demo
         'admin.clients.erase',
         'admin.invoices.refund',
         'client.account.*',
+        'client.email.send',
         'client.services.login',
         'client.services.panel',
         'client.domains.nameservers',

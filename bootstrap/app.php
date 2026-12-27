@@ -15,6 +15,7 @@ use App\Http\Middleware\ApplyThemePreview;
 use App\Http\Middleware\AuthenticateApiToken;
 use App\Http\Middleware\CleanPublicAddress;
 use App\Http\Middleware\EnsureAdminPermission;
+use App\Http\Middleware\EnsureClientEmailConfirmed;
 use App\Http\Middleware\EnsureClientIsActive;
 use App\Http\Middleware\EnsureClientTwoFactor;
 use App\Http\Middleware\EnsureStaffTwoFactor;
@@ -24,6 +25,7 @@ use App\Http\Middleware\RedirectToInstaller;
 use App\Http\Middleware\RequireStaffTwoFactor;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
+use App\Http\Middleware\ShowClientAreaAsClient;
 use App\Http\Middleware\ThrottleRequests;
 use App\Http\Middleware\TrackAffiliateLink;
 use App\Http\Middleware\VerifyCaptcha;
@@ -31,6 +33,7 @@ use App\Http\SecretInput;
 use App\Models\SeoRedirect;
 use App\Seo\MissingPages;
 use App\Seo\OldAddresses;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -119,9 +122,12 @@ return Application::configure(basePath: dirname(__DIR__))
         // CleanPublicAddress comes first, so an address with a language the site does not offer is
         // sent on before any cookie is set.
         $middleware->web(
-            append: [AddSearchEngineTags::class, AddSiteIcon::class, RedirectToInstaller::class, SetLocale::class, ProtectDemo::class, ApplyThemePreview::class, ApplyCouponFromLink::class, TrackAffiliateLink::class],
+            append: [AddSearchEngineTags::class, AddSiteIcon::class, RedirectToInstaller::class, ShowClientAreaAsClient::class, SetLocale::class, ProtectDemo::class, ApplyThemePreview::class, ApplyCouponFromLink::class, TrackAffiliateLink::class],
             prepend: [CleanPublicAddress::class],
         );
+
+        // Before the sign-in checks, so they see the client a staff member is viewing as.
+        $middleware->prependToPriorityList(before: AuthenticatesRequests::class, prepend: ShowClientAreaAsClient::class);
 
         // The proxy list comes from config/trustedproxy.php. Only the visitor IP and HTTPS headers are
         // read, never X-Forwarded-Host. Links and emails use APP_URL for any other host name a visitor
@@ -140,6 +146,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin.two-factor-on' => RequireStaffTwoFactor::class,
             'client.active' => EnsureClientIsActive::class,
             'client.two-factor' => EnsureClientTwoFactor::class,
+            'client.email-confirmed' => EnsureClientEmailConfirmed::class,
             'captcha' => VerifyCaptcha::class,
             // Each route gets its own counter, so quick price checks never use up the order or sign-in limit.
             'throttle' => ThrottleRequests::class,

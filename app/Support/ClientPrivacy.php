@@ -13,6 +13,7 @@ use App\Models\ActivityLog;
 use App\Models\Admin;
 use App\Models\CancellationRequest;
 use App\Models\Client;
+use App\Models\ClientContact;
 use App\Models\ImportMapping;
 use App\Models\Invoice;
 use App\Models\Order;
@@ -67,7 +68,7 @@ class ClientPrivacy
         $support = $may('support.manage');
 
         $client->load([
-            'services.product', 'services.cancellationRequests', 'domains', 'tickets.department', 'socialAccounts', 'passkeys',
+            'services.product', 'services.cancellationRequests', 'domains', 'tickets.department', 'socialAccounts', 'passkeys', 'contacts',
             ...($billing ? ['invoices.items', 'invoices.transactions', 'invoices.creditNotes', 'quotes.items', 'creditTransactions', 'paymentMethods'] : []),
             ...($orders ? ['orders'] : []),
             ...($support ? ['tickets.replies.attachments'] : []),
@@ -106,6 +107,16 @@ class ClientPrivacy
                 'staff_notes' => $forStaff ? $client->notes : null,
                 'created_at' => $date($client->created_at),
             ], fn ($value): bool => $value !== null),
+            'contacts' => $client->contacts->map(fn (ClientContact $contact): array => [
+                'name' => $contact->name,
+                'email' => $contact->email,
+                'phone' => $contact->phone,
+                'gets' => array_values(array_filter([
+                    $contact->gets_billing ? 'billing' : null,
+                    $contact->gets_services ? 'services' : null,
+                    $contact->gets_support ? 'support' : null,
+                ])),
+            ])->all(),
             'services' => $client->services->map(fn ($service): array => [
                 'product' => $service->product?->name,
                 'domain' => $service->domain,
@@ -287,6 +298,7 @@ class ClientPrivacy
             $client->paymentMethods()->delete();
             $client->passkeys()->delete();
             $client->socialAccounts()->delete();
+            $client->contacts()->delete();
             DB::table('chat_links')->where('client_id', $client->id)->delete();
 
             // The log of emails read from the support mailbox.

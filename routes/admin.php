@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\AutoPayController;
 use App\Http\Controllers\Admin\BrandIconController;
 use App\Http\Controllers\Admin\CancellationController;
 use App\Http\Controllers\Admin\ChatSettingsController;
+use App\Http\Controllers\Admin\ClientContactController;
 use App\Http\Controllers\Admin\ClientController;
 use App\Http\Controllers\Admin\ClientPrivacyController;
 use App\Http\Controllers\Admin\CouponController;
@@ -71,6 +72,7 @@ use App\Http\Controllers\Admin\TicketSettingsController;
 use App\Http\Controllers\Admin\TldPriceController;
 use App\Http\Controllers\Admin\TwoFactorStepUpController;
 use App\Http\Controllers\Admin\UpdateController;
+use App\Http\Controllers\Admin\ViewAsClientController;
 use App\Http\Controllers\Admin\WhiteLabelController;
 use App\Http\Controllers\LanguageController;
 use Illuminate\Support\Facades\Route;
@@ -135,6 +137,10 @@ Route::middleware(['auth:admin', 'auth.session', 'admin.can', 'admin.two-factor'
         Route::get('clients/{client}', [ClientController::class, 'show'])->whereNumber('client')->name('clients.show');
     });
 
+    // Staff see the client area as this client. Leaving needs no permission.
+    Route::post('clients/{client}/view-as', [ViewAsClientController::class, 'store'])->whereNumber('client')->middleware(['admin.can:clients.login', 'throttle:20,1'])->name('clients.view-as');
+    Route::post('clients/view-as/stop', [ViewAsClientController::class, 'destroy'])->name('clients.view-as.stop');
+
     Route::middleware('admin.can:affiliates.manage')->prefix('affiliates')->name('affiliates.')->group(function (): void {
         Route::get('/', [AffiliateController::class, 'index'])->name('index');
         Route::put('settings', [AffiliateController::class, 'settings'])->name('settings');
@@ -148,7 +154,12 @@ Route::middleware(['auth:admin', 'auth.session', 'admin.can', 'admin.two-factor'
         Route::post('clients', [ClientController::class, 'store'])->name('clients.store');
         Route::get('clients/{client}/edit', [ClientController::class, 'edit'])->name('clients.edit');
         Route::put('clients/{client}', [ClientController::class, 'update'])->name('clients.update');
+        Route::get('clients/{client}/contacts', [ClientContactController::class, 'index'])->name('clients.contacts.index');
+        Route::post('clients/{client}/contacts', [ClientContactController::class, 'store'])->name('clients.contacts.store');
+        Route::put('clients/{client}/contacts/{contact}', [ClientContactController::class, 'update'])->whereNumber('contact')->name('clients.contacts.update');
+        Route::delete('clients/{client}/contacts/{contact}', [ClientContactController::class, 'destroy'])->whereNumber('contact')->name('clients.contacts.destroy');
         Route::delete('clients/{client}/two-factor', [ClientController::class, 'resetTwoFactor'])->name('clients.two-factor.destroy');
+        Route::delete('clients/{client}/email-confirmation', [ClientController::class, 'skipEmailConfirmation'])->name('clients.email-confirmation.destroy');
         Route::get('clients/{client}/data', [ClientPrivacyController::class, 'export'])->middleware('throttle:10,1')->name('clients.data');
         Route::post('clients/{client}/erase', [ClientPrivacyController::class, 'erase'])->middleware('throttle:5,1')->name('clients.erase');
     });

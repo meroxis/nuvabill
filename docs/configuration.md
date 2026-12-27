@@ -132,6 +132,10 @@ This needs the [cron job](installation.md#the-cron-job).
 
 - **Two-factor sign-in** for staff (optional or required) and for clients (off, optional or required; an authenticator
   app or codes by email)
+- **Email confirmation** for new clients: off, remind (they get a link by email and see a reminder, and can use
+  everything meanwhile) or required (until they open the link they can only order, pay and correct their address).
+  Clients who were there before are never asked. If a new client cannot get the email, open the client and choose
+  **Do not ask to confirm**
 - **CAPTCHA** on the forms you choose: Cloudflare Turnstile, reCAPTCHA or hCaptcha
 
 Every staff member and client can also add **passkeys** (fingerprint, face or phone) under their profile.
@@ -146,6 +150,17 @@ member's passkeys, API keys and phone alert devices. People who change their own
 that is ticked by default. They can add everything again afterwards.
 
 **Settings → Staff** and **Roles**: staff accounts and what each role may do.
+
+**View as client** on a client's page opens the client area as that client sees it. It needs its own permission,
+"View the client area as a client", which only owners have until you give it to a role. Nothing can be changed, paid or
+downloaded meanwhile, and the control panel password is not shown. A bar on every page leads back, it ends by itself
+after an hour, and the client's activity shows who looked and when.
+
+## Contacts of a client
+
+A client can have up to 10 contacts: other people who get copies of billing, service or support emails, such as a
+bookkeeper. Clients add them under **Account → Contacts** and staff on the client's page. Contacts cannot sign in, so
+invoices, credit notes and quotes are attached to their copy as a PDF. Emails about passwords, codes and new services only go to the client.
 
 **Settings → Social login**: let clients sign in with Google, GitHub or Facebook.
 

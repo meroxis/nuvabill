@@ -11,8 +11,10 @@ use App\Http\Controllers\Client\Auth\RegisterController;
 use App\Http\Controllers\Client\Auth\SocialLoginController;
 use App\Http\Controllers\Client\Auth\TwoFactorChallengeController;
 use App\Http\Controllers\Client\CancellationController;
+use App\Http\Controllers\Client\ContactController;
 use App\Http\Controllers\Client\DashboardController;
 use App\Http\Controllers\Client\DomainController;
+use App\Http\Controllers\Client\EmailConfirmationController;
 use App\Http\Controllers\Client\InvoiceController;
 use App\Http\Controllers\Client\PasskeyController;
 use App\Http\Controllers\Client\PaymentController;
@@ -151,8 +153,15 @@ Route::middleware(['throttle:20,1', 'auth.session'])->whereIn('provider', array_
 |--------------------------------------------------------------------------
 */
 
+// Confirming a new account's email address (App\Auth\EmailConfirmation).
+Route::middleware(['auth:web', 'auth.session', 'client.active'])->prefix('client/confirm-email')->name('client.email.')->group(function (): void {
+    Route::get('/', [EmailConfirmationController::class, 'show'])->name('notice');
+    Route::post('/', [EmailConfirmationController::class, 'send'])->middleware('throttle:3,1')->name('send');
+    Route::get('{id}/{hash}', [EmailConfirmationController::class, 'verify'])->whereNumber('id')->where('hash', '[a-f0-9]{64}')->middleware('throttle:10,1')->name('verify');
+});
+
 // auth.session: a new password signs out every other session of that client.
-Route::middleware(['auth:web', 'auth.session', 'client.active', 'client.two-factor'])->prefix('client')->name('client.')->group(function (): void {
+Route::middleware(['auth:web', 'auth.session', 'client.active', 'client.two-factor', 'client.email-confirmed'])->prefix('client')->name('client.')->group(function (): void {
     Route::get('/', DashboardController::class)->name('dashboard');
 
     Route::get('services', [ServiceController::class, 'index'])->name('services.index');
@@ -244,6 +253,11 @@ Route::middleware(['auth:web', 'auth.session', 'client.active', 'client.two-fact
     Route::post('account/passkeys/options', [PasskeyController::class, 'options'])->middleware('throttle:client-reauth')->name('account.passkeys.options');
     Route::post('account/passkeys', [PasskeyController::class, 'store'])->middleware('throttle:10,1')->name('account.passkeys.store');
     Route::delete('account/passkeys/{passkey}', [PasskeyController::class, 'destroy'])->name('account.passkeys.destroy');
+    // Other people who get copies of the client's emails.
+    Route::get('account/contacts', [ContactController::class, 'index'])->name('account.contacts.index');
+    Route::post('account/contacts', [ContactController::class, 'store'])->middleware('throttle:10,1')->name('account.contacts.store');
+    Route::put('account/contacts/{contact}', [ContactController::class, 'update'])->whereNumber('contact')->middleware('throttle:10,1')->name('account.contacts.update');
+    Route::delete('account/contacts/{contact}', [ContactController::class, 'destroy'])->whereNumber('contact')->name('account.contacts.destroy');
     Route::delete('account/chat/{chatLink}', [AccountController::class, 'disconnectChat'])->name('account.chat.destroy');
     Route::get('account/payment-methods', [PaymentMethodController::class, 'index'])->name('account.payment-methods');
     Route::put('account/payment-methods/automatic', [PaymentMethodController::class, 'automatic'])->name('account.payment-methods.automatic');

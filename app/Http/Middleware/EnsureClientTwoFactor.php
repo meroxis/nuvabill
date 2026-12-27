@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Auth\ViewAsClient;
 use App\Support\Demo;
 use Closure;
 use Illuminate\Http\Request;
@@ -20,6 +21,7 @@ class EnsureClientTwoFactor
         if ($client !== null
             && setting('security.client_two_factor') === 'required'
             && ! $client->hasTwoFactorEnabled()
+            && ! ViewAsClient::isActive($request)
             && ! $request->routeIs('client.account.*')
             && ! Demo::isEnabled()) {
             return redirect()->to(route('client.account.edit').'#two-factor')

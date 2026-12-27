@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Auth\EmailConfirmation;
 use App\Billing\Wallet;
 use App\Enums\ClientStatus;
 use App\Http\Controllers\Controller;
@@ -69,6 +70,7 @@ class ClientController extends Controller
         $canBilling = (bool) $request->user('admin')?->hasPermission('billing.view');
 
         $client->load([
+            'contacts' => fn ($query) => $query->orderBy('name'),
             'services' => fn ($query) => $query->with('product')->latest('id'),
             'tickets' => fn ($query) => $query->with('department')->latest('updated_at')->limit(5),
             ...($canBilling ? [
@@ -134,7 +136,13 @@ class ClientController extends Controller
             $client->forceFill(['has_password' => true, 'remember_token' => Str::random(60)]);
         }
 
+        $emailChanged = $client->isDirty('email');
         $client->save();
+
+        if ($emailChanged && EmailConfirmation::isWaiting($client)) {
+            app(EmailConfirmation::class)->send($client);
+        }
+
         Activity::log('client.updated', "Client #{$client->id} {$client->name} updated", $client);
 
         // So passkeys, connected sign-ins and chat apps stop working too, as after the client's own reset.
@@ -143,6 +151,18 @@ class ClientController extends Controller
         return redirect()->route('admin.clients.show', $client)->with('status', $removed > 0
             ? __('Client saved. The new password also removed their passkeys, connected accounts and chat apps.')
             : __('Client saved.'));
+    }
+
+    /**
+     * Let a new client in who cannot get or open the confirmation email. The address itself stays
+     * unconfirmed, because nobody showed that it is theirs.
+     */
+    public function skipEmailConfirmation(Client $client): RedirectResponse
+    {
+        $client->forceFill(['must_confirm_email' => false])->save();
+        Activity::log('client.email_confirmation_skipped', "Client #{$client->id} {$client->name} does not have to confirm their email address anymore", $client);
+
+        return back()->with('status', __('This client can use their account without confirming their email address.'));
     }
 
     /**

@@ -68,6 +68,7 @@ class Client extends Authenticatable
         'status' => 'active',
         'has_password' => true,
         'auto_pay' => true,
+        'must_confirm_email' => false,
     ];
 
     protected function casts(): array
@@ -83,6 +84,7 @@ class Client extends Authenticatable
             'two_factor_recovery_codes' => 'encrypted:array',
             'two_factor_confirmed_at' => 'datetime',
             'email_verified_at' => 'datetime',
+            'must_confirm_email' => 'boolean',
             'last_login_at' => 'datetime',
             'tags' => 'array',
             'auto_pay' => 'boolean',
@@ -131,6 +133,16 @@ class Client extends Authenticatable
     public function defaultPaymentMethod(): ?PaymentMethod
     {
         return $this->paymentMethods()->orderByDesc('is_default')->latest('id')->first();
+    }
+
+    /**
+     * Other people who get copies of some of this client's emails.
+     *
+     * @return HasMany<ClientContact, $this>
+     */
+    public function contacts(): HasMany
+    {
+        return $this->hasMany(ClientContact::class);
     }
 
     /**
