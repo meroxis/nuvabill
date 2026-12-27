@@ -113,6 +113,17 @@ MD],
 
 {{ company.name }}
 MD],
+    'invoice.late_fee' => ['أُضيفت رسوم تأخير إلى الفاتورة {{ invoice.number }}', <<<'MD'
+مرحبًا {{ client.first_name }}،
+
+كان موعد استحقاق الفاتورة **{{ invoice.number }}** في {{ invoice.due_date }} ولم تُدفع بعد، لذلك أُضيفت رسوم تأخير قدرها **{{ late_fee }}**. المبلغ المطلوب الآن هو **{{ invoice.balance }}**.
+
+[ادفع الآن]({{ invoice.url }})
+
+تُعلَّق الخدمات التي لها فواتير غير مدفوعة بعد بضعة أيام. إذا كنت قد دفعت بالفعل، تجاهل هذه الرسالة.
+
+{{ company.name }}
+MD],
     'service.welcome' => ['خدمة {{ service.product }} جاهزة', <<<'MD'
 مرحبًا {{ client.first_name }}،
 

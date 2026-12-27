@@ -282,10 +282,13 @@
         display: none;
     }
 
+    /* A page sets its own column widths with --grid-2-columns, never with
+       grid-template-columns in a style attribute: that would beat the
+       one-column layout for small screens below. */
     .grid-2 {
         display: grid;
         gap: 14px;
-        grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+        grid-template-columns: var(--grid-2-columns, minmax(0, 1.6fr) minmax(0, 1fr));
     }
 
     .grid-halves {

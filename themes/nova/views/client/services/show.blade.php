@@ -20,7 +20,7 @@
     @if ($service->status === \App\Enums\ServiceStatus::Suspended)
         <div class="flash" data-tone="warn"><span>{{ __('This service is suspended. Pay any open invoice to switch it back on, or contact support.') }}</span></div>
     @elseif ($service->status === \App\Enums\ServiceStatus::Pending)
-        <div class="flash" data-tone="info"><span>{{ __('This service is being set up. It starts as soon as the first invoice is paid.') }}</span></div>
+        <div class="flash" data-tone="info"><span>{{ $service->invoiceItems->contains(fn ($item) => $item->invoice?->status === \App\Enums\InvoiceStatus::Paid) ? __('We received your payment and are setting up this service. If it takes long, open a ticket.') : __('This service is being set up. It starts as soon as the first invoice is paid.') }}</span></div>
     @endif
 
     @if (! empty($cancellation))

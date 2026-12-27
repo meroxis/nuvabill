@@ -299,6 +299,8 @@ An order form can replace **any** `theme::` view. The store views that Nuvabill 
 | `theme::cart` | `views/cart.blade.php` | Cart | |
 | `theme::checkout` | `views/checkout.blade.php` | Checkout | |
 
+Staff can mark a plan as recommended. Show it where you list plans: `$product->is_recommended` is true for such a plan, and Nova prints a “Recommended” badge.
+
 Swift replaces `store/index`, `store/group` and `store/product`, and adds its own partial `store/swift.blade.php`, which the three pages include. Views your order form does not have come from the active theme, then Nova.
 
 Your store views should extend `theme::layouts.app`, so the order form fits inside any theme:
@@ -411,7 +413,8 @@ Reply:
 - `total` and `discount` are numbers in minor units (cents). All `*_label`, `amount`, `subtotal` and `saving` values are text, already formatted. The example values above are only to show the shape.
 - `tax` is `null` when no tax applies.
 - `saving` is what a longer billing cycle saves against monthly. `saved_label` adds the coupon discount. Both are `null` when there is nothing saved.
-- `renewal` is `null` for one-time and free cycles.
+- `renewal` is `null` for one-time and free cycles. It includes tax, as the renewal invoice will.
+- `renewals` has a ready text for each thing that renews, domains too, for example “Starter renews at $9.44 monthly, with tax”. The cart and checkout pages get the same list as `$renewals`.
 - `coupon` is `null` when no coupon applies. `coupon_problem` is a text that says why the coupon did not apply, or `null`.
 - Too many coupon tries from one address drop the coupon and set `coupon_problem`. This stops people guessing codes.
 - `payment` lists the active payment gateways. `pays` is the converted amount when a gateway charges in another currency, otherwise `null`.

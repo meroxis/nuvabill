@@ -19,7 +19,9 @@ use App\Models\Order;
 use App\Models\PaymentMethod;
 use App\Models\Service;
 use App\Models\Ticket;
+use App\Models\TicketEmail;
 use App\Models\TicketReply;
+use App\Tickets\Attachments;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -68,7 +70,7 @@ class ClientPrivacy
             'services.product', 'services.cancellationRequests', 'domains', 'tickets.department', 'socialAccounts', 'passkeys',
             ...($billing ? ['invoices.items', 'invoices.transactions', 'invoices.creditNotes', 'quotes.items', 'creditTransactions', 'paymentMethods'] : []),
             ...($orders ? ['orders'] : []),
-            ...($support ? ['tickets.replies'] : []),
+            ...($support ? ['tickets.replies.attachments'] : []),
         ]);
         $date = fn ($value): ?string => $value?->toIso8601String();
         $amount = fn (?int $minor): string => Money::toDecimal((int) $minor);
@@ -180,6 +182,7 @@ class ClientPrivacy
                 ...($support ? ['messages' => $ticket->replies->map(fn (TicketReply $reply): array => [
                     'from' => $reply->author_type === 'client' ? 'you' : 'staff',
                     'message' => $reply->original_message ?: $reply->message,
+                    'files' => $reply->attachments->pluck('name')->all(),
                     'ip_address' => $reply->author_type === 'client' ? $reply->ip_address : null,
                     'date' => $date($reply->created_at),
                 ])->all()] : []),
@@ -278,13 +281,18 @@ class ClientPrivacy
 
         $keepForInvoices = $client->invoices()->where('status', '!=', InvoiceStatus::Draft)->exists() || $client->transactions()->exists();
 
-        DB::transaction(function () use ($client, $keepForInvoices): void {
+        $ticketIds = $client->tickets()->pluck('id')->all();
+
+        DB::transaction(function () use ($client, $keepForInvoices, $ticketIds): void {
             $client->paymentMethods()->delete();
             $client->passkeys()->delete();
             $client->socialAccounts()->delete();
             DB::table('chat_links')->where('client_id', $client->id)->delete();
 
-            foreach ($client->tickets()->pluck('id') as $ticketId) {
+            // The log of emails read from the support mailbox.
+            TicketEmail::query()->where('from_address', $client->email)->orWhereIn('ticket_id', $ticketIds)->delete();
+
+            foreach ($ticketIds as $ticketId) {
                 TicketReply::query()->where('ticket_id', $ticketId)->delete();
             }
 
@@ -338,6 +346,9 @@ class ClientPrivacy
 
             $client->forceFill($fields)->save();
         });
+
+        // After the database is done: files cannot be brought back when it fails.
+        Attachments::deleteFiles($ticketIds);
 
         Activity::log('client.erased', "Personal data of client #{$client->id} erased".($leftAtGateway === [] ? '' : '. Not removed at the gateway, remove by hand: '.implode(', ', $leftAtGateway)), $client);
 

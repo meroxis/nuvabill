@@ -51,6 +51,7 @@ use App\Http\Controllers\Admin\QuoteController;
 use App\Http\Controllers\Admin\RegistrarController;
 use App\Http\Controllers\Admin\ResourceOptionController;
 use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\SavedReplyController;
 use App\Http\Controllers\Admin\SecurityController;
 use App\Http\Controllers\Admin\SeoRedirectController;
 use App\Http\Controllers\Admin\SeoSettingsController;
@@ -66,6 +67,7 @@ use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\TaxController;
 use App\Http\Controllers\Admin\TicketAiController;
 use App\Http\Controllers\Admin\TicketController;
+use App\Http\Controllers\Admin\TicketSettingsController;
 use App\Http\Controllers\Admin\TldPriceController;
 use App\Http\Controllers\Admin\TwoFactorStepUpController;
 use App\Http\Controllers\Admin\UpdateController;
@@ -279,6 +281,7 @@ Route::middleware(['auth:admin', 'auth.session', 'admin.can', 'admin.two-factor'
         Route::delete('clients/{client}/payment-methods/{paymentMethod}', [AutoPayController::class, 'forget'])->name('clients.payment-methods.destroy');
         Route::post('invoices/{invoice}/publish', [InvoiceController::class, 'publish'])->name('invoices.publish');
         Route::post('invoices/{invoice}/cancel', [InvoiceController::class, 'cancel'])->name('invoices.cancel');
+        Route::delete('invoices/{invoice}/late-fee', [InvoiceController::class, 'removeLateFee'])->name('invoices.late-fee.destroy');
         Route::post('invoices/{invoice}/email', [InvoiceController::class, 'email'])->name('invoices.email');
     });
 
@@ -289,9 +292,15 @@ Route::middleware(['auth:admin', 'auth.session', 'admin.can', 'admin.two-factor'
     Route::middleware('admin.can:support.manage')->group(function (): void {
         Route::get('tickets', [TicketController::class, 'index'])->name('tickets.index');
         Route::get('tickets/{ticket}', [TicketController::class, 'show'])->name('tickets.show');
+        Route::get('tickets/{ticket}/files/{attachment}', [TicketController::class, 'attachment'])->name('tickets.attachment');
         Route::post('tickets/{ticket}/reply', [TicketController::class, 'reply'])->name('tickets.reply');
         Route::post('tickets/{ticket}/close', [TicketController::class, 'close'])->name('tickets.close');
         Route::post('tickets/{ticket}/assign', [TicketController::class, 'assign'])->name('tickets.assign');
+
+        Route::get('saved-replies', [SavedReplyController::class, 'index'])->name('saved-replies.index');
+        Route::post('saved-replies', [SavedReplyController::class, 'store'])->name('saved-replies.store');
+        Route::put('saved-replies/{savedReply}', [SavedReplyController::class, 'update'])->name('saved-replies.update');
+        Route::delete('saved-replies/{savedReply}', [SavedReplyController::class, 'destroy'])->name('saved-replies.destroy');
 
         Route::middleware(['admin.can:ai.use', 'throttle:30,1'])->prefix('tickets/{ticket}/ai')->name('tickets.ai.')->group(function (): void {
             Route::post('summary', [TicketAiController::class, 'summary'])->name('summary');
@@ -433,6 +442,12 @@ Route::middleware(['auth:admin', 'auth.session', 'admin.can', 'admin.two-factor'
         Route::get('departments', [DepartmentController::class, 'index'])->name('departments.index');
         Route::post('departments', [DepartmentController::class, 'store'])->name('departments.store');
         Route::put('departments/{department}', [DepartmentController::class, 'update'])->name('departments.update');
+
+        Route::get('tickets', [TicketSettingsController::class, 'edit'])->name('tickets.edit');
+        Route::put('tickets/files', [TicketSettingsController::class, 'files'])->name('tickets.files');
+        Route::put('tickets/mailbox', [TicketSettingsController::class, 'mailbox'])->middleware('throttle:10,1')->name('tickets.mailbox');
+        Route::post('tickets/mailbox/check', [TicketSettingsController::class, 'check'])->middleware('throttle:10,1')->name('tickets.mailbox.check');
+        Route::delete('tickets/mailbox', [TicketSettingsController::class, 'disconnect'])->name('tickets.mailbox.disconnect');
 
         Route::get('activity', ActivityController::class)->name('activity');
 

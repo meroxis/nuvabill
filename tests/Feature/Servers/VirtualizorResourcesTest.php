@@ -36,8 +36,10 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use InvalidArgumentException;
+use Nuvabill\Extensions\Virtualizor\AdminApi;
 use Nuvabill\Extensions\Virtualizor\ResourceAddons;
 use Nuvabill\Extensions\Virtualizor\ResourceTotals;
+use RuntimeException;
 use stdClass;
 use Tests\TestCase;
 
@@ -680,6 +682,19 @@ class VirtualizorResourcesTest extends TestCase
         // keeps or removes the 2 addresses they have, and cannot buy more.
         $this->assertSame([null, 2, 'We cannot add more of this right now.'], [$limits['ipv6']->minUnits, $limits['ipv6']->maxUnits, $limits['ipv6']->reason]);
         $this->assertSame(['plans', 'vps'], array_column($api->calls, 'kind'));
+    }
+
+    public function test_limits_do_not_ask_a_server_that_just_did_not_answer(): void
+    {
+        $api = $this->fakeVirtualizor();
+        $service = $this->activeVps(['disk' => 1], live: ['space' => '120']);
+        $failure = new RuntimeException('Could not connect', AdminApi::UNREACHABLE);
+        (new AdminApi)->leaveAlone($service->server, $failure, $failure);
+
+        $limits = app(Provisioner::class)->resourceLimits($service);
+
+        $this->assertSame([], $api->calls);
+        $this->assertSame([40, 'We cannot check your server right now. Try again later.'], [$limits['disk']->maxUnits, $limits['disk']->reason]);
     }
 
     public function test_change_package_applies_the_plan_then_the_extras(): void

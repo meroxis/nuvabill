@@ -113,6 +113,17 @@ Serviços com faturas em aberto são suspensos depois de alguns dias. Se você j
 
 {{ company.name }}
 MD],
+    'invoice.late_fee' => ['Multa por atraso adicionada à fatura {{ invoice.number }}', <<<'MD'
+Olá, {{ client.first_name }},
+
+A fatura **{{ invoice.number }}** venceu em {{ invoice.due_date }} e ainda não foi paga, por isso foi adicionada uma multa por atraso de **{{ late_fee }}**. O valor a pagar agora é **{{ invoice.balance }}**.
+
+[Pagar agora]({{ invoice.url }})
+
+Serviços com faturas em aberto são suspensos depois de alguns dias. Se você já pagou, ignore este e-mail.
+
+{{ company.name }}
+MD],
     'service.welcome' => ['Seu {{ service.product }} está pronto', <<<'MD'
 Olá, {{ client.first_name }},
 

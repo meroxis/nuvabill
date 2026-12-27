@@ -152,6 +152,9 @@ final class ResourceTotals
             return [];
         }
 
+        // The service page shows these limits, so it never waits again for a server that just did not answer.
+        $this->admin->requireAnswering($service->server);
+
         $base = $this->serviceBase($service, $kinds);
         $limits = [];
 
@@ -168,7 +171,7 @@ final class ResourceTotals
         }
 
         if (($base['disk'] ?? null) !== null) {
-            $live = $this->resourceOf($this->admin->vpsInfo($service->server, $vpsId), 'disk');
+            $live = $this->resourceOf($this->admin->vpsInfo($service->server, $vpsId, forPage: true), 'disk');
 
             if ($live !== null) {
                 $limits['disk'] = new ResourceLimit(

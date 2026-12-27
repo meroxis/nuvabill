@@ -20,7 +20,7 @@
         </div>
     </div>
 
-    <div class="grid-2" style="grid-template-columns:minmax(0,1fr) 380px;align-items:start">
+    <div class="grid-2" style="--grid-2-columns:minmax(0,1fr) 380px;align-items:start">
         <div style="display:grid;gap:16px">
             @if ($listing->screenshots)
                 <section class="market-shots">

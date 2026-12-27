@@ -332,7 +332,10 @@
     }
 
     /* Tables */
+    /* position: a hidden column label (.sr-only is absolutely placed) stays
+       inside the scrolling table, so it cannot widen the whole page. */
     .table-wrap {
+        position: relative;
         overflow-x: auto;
     }
 
@@ -518,6 +521,55 @@
         white-space: pre-wrap;
         overflow-wrap: anywhere;
         font-size: 0.93rem;
+    }
+
+    .ticket-files {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        list-style: none;
+        margin: 10px 0 0;
+        padding: 0;
+    }
+
+    .ticket-files li {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .ticket-files a {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        border: 1px solid var(--nb-line);
+        border-radius: 8px;
+        background: var(--nb-surface);
+        color: var(--nb-ink);
+        font-size: 0.86rem;
+        text-decoration: none;
+    }
+
+    .ticket-files a:hover {
+        border-color: var(--nb-accent);
+    }
+
+    .ticket-files bdi {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .ticket-files svg {
+        flex: none;
+        width: 16px;
+        height: 16px;
+    }
+
+    .ticket-files .muted {
+        flex: none;
+        font-size: 0.78rem;
     }
 
     .prose-sm {

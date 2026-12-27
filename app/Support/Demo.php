@@ -88,6 +88,7 @@ class Demo
         'admin.settings.tlds.*',
         'admin.settings.email-templates.update',
         'admin.settings.departments.*',
+        'admin.settings.tickets.*',
         'admin.settings.import.update',
         'admin.settings.social.update',
         'admin.settings.security.update',

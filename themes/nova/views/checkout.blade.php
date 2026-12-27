@@ -49,7 +49,7 @@
             @foreach ($lines as $line)
                 <div class="summary-row">
                     <span>{{ $line->title() }}<br><span class="muted" style="font-size:.82rem">{{ $line->summary() }}</span>@foreach ($line->addons as $addon)<br><span class="muted" style="font-size:.82rem">+ {{ $addon['name'] }}</span>@endforeach @foreach ($line->resources as $resource)<br><span class="muted" style="font-size:.82rem">+ <bdi>{{ $resource['text'] }}</bdi></span>@endforeach</span>
-                    <span class="num">{{ money($line->dueToday(), $currency) }}</span>
+                    <span class="num">{{ money($line->subtotal(), $currency) }}</span>
                 </div>
             @endforeach
             @if ($discount)
@@ -61,6 +61,9 @@
                 <div class="summary-row"><span>{{ $tax['inclusive'] ? __(':tax included', ['tax' => $tax['label']]) : $tax['label'] }}</span><span class="num">{{ money($tax['tax'], $currency) }}</span></div>
             @endif
             <div class="summary-row total"><span>{{ __('Total due today') }}</span><span class="num">{{ money($total, $currency) }}</span></div>
+            @foreach ($renewals ?? [] as $renewal)
+                <p class="muted summary-note" style="margin:0"><bdi>{{ $renewal }}</bdi></p>
+            @endforeach
         </aside>
     </div>
 @endsection

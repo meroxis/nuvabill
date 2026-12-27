@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Store;
 use App\Auth\ClientRegistrar;
 use App\Billing\Cart;
 use App\Billing\CartLine;
+use App\Billing\CartRenewals;
 use App\Billing\CouponLookups;
 use App\Billing\ExchangeRates;
 use App\Billing\OrderPlacer;
@@ -26,7 +27,6 @@ use App\Models\TldPrice;
 use App\Provisioning\OrderFields;
 use App\Security\Captcha;
 use App\Support\Demo;
-use App\Support\Locales;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -122,6 +122,7 @@ class QuickOrderController extends Controller
 
         $lines = $cart->lines($currency, $client);
         $tax = app(Taxes::class)->forCart($lines, $client, $country, $state);
+        $renewals = app(CartRenewals::class);
         $total = $tax['total'];
         $productLine = $lines->first(fn (CartLine $line): bool => ! $line->isDomain());
         $monthly = $product->priceFor($currency, BillingCycle::Monthly);
@@ -147,8 +148,9 @@ class QuickOrderController extends Controller
             'saving' => $saving > 0 ? money($saving, $currency) : null,
             'saved_label' => $saving + $discount > 0 ? money($saving + $discount, $currency) : null,
             'renewal' => $productLine && $cycle->isRecurring()
-                ? __(':amount :cycle', ['amount' => money($productLine->renewalAmount(), $currency), 'cycle' => Locales::inSentence($cycle->label())])
+                ? $renewals->price($productLine, $renewals->withTax($productLine, $client, $country, $state), $currency)
                 : null,
+            'renewals' => $renewals->texts($lines, $currency, $client, $country, $state),
             'coupon' => $coupon ? ['code' => $coupon->code, 'label' => $coupon->describe().' · '.$coupon->paymentsLabel()] : null,
             'coupon_problem' => $cart->couponProblem($currency, $client),
             'payment' => $extensions->activeGateways($currency)->map(function ($gateway) use ($total, $currency, $rates): array {

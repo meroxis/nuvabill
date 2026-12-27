@@ -9,7 +9,7 @@
 
     @include('admin.support.nav')
 
-    <div class="grid-2" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:start">
+    <div class="grid-2" style="--grid-2-columns:minmax(0,2fr) minmax(0,1fr);align-items:start">
         <section class="card card-flush">
             @if ($announcements->isEmpty())
                 <div class="empty"><strong>{{ __('No announcements yet') }}</strong>{{ __('Tell clients about new plans, price changes or planned work.') }}</div>

@@ -427,10 +427,12 @@ final class Panel
         }
 
         try {
-            $status = $this->admin->vpsStatus($service->server, $vpsId);
+            $status = $this->admin->vpsStatus($service->server, $vpsId, forPage: true);
         } catch (RuntimeException $exception) {
-            if ($facts === null) {
-                throw $failed ?? $exception;
+            if ($failed !== null) {
+                $this->admin->leaveAlone($service->server, $failed, $exception);
+
+                throw $failed;
             }
 
             $status = [];
@@ -529,7 +531,7 @@ final class Panel
     private function facts(Service $service, string $vpsId): array
     {
         return Cache::remember($this->factsKey($service, $vpsId), self::FACTS_SECONDS, function () use ($service, $vpsId): array {
-            $info = $this->admin->vpsInfo($service->server, $vpsId);
+            $info = $this->admin->vpsInfo($service->server, $vpsId, forPage: true);
             $number = fn (string $key): ?int => is_numeric($info[$key] ?? null) && (int) $info[$key] >= 0 ? (int) $info[$key] : null;
 
             return [

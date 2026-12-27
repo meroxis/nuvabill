@@ -113,6 +113,17 @@ MD],
 
 {{ company.name }}
 MD],
+    'invoice.late_fee' => ['发票 {{ invoice.number }} 已加收滞纳金', <<<'MD'
+{{ client.first_name }}，你好：
+
+发票 **{{ invoice.number }}** 已于 {{ invoice.due_date }} 到期，目前仍未支付，因此加收了 **{{ late_fee }}** 滞纳金。现在应付金额为 **{{ invoice.balance }}**。
+
+[立即支付]({{ invoice.url }})
+
+有未付发票的服务会在几天后被暂停。如果你已经付款，请忽略这封邮件。
+
+{{ company.name }}
+MD],
     'service.welcome' => ['你的 {{ service.product }} 已就绪', <<<'MD'
 {{ client.first_name }}，你好：
 

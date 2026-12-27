@@ -13,6 +13,8 @@ use App\Models\Service;
 use App\Models\Ticket;
 use App\Models\TicketDepartment;
 use App\Models\TicketReply;
+use App\Tickets\Attachments;
+use App\Tickets\MailThread;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -20,8 +22,14 @@ use Illuminate\Support\Facades\DB;
  */
 class TicketDesk
 {
-    public function __construct(private TemplateMailer $mailer) {}
+    public function __construct(private TemplateMailer $mailer, private MailThread $thread) {}
 
+    /**
+     * $files are checked files (see {@see Attachments}), and $channel is where the message was
+     * written when it did not come from the site, for example "email".
+     *
+     * @param  list<array{name: string, path: string}>  $files
+     */
     public function open(
         Client $client,
         TicketDepartment $department,
@@ -29,8 +37,10 @@ class TicketDesk
         string $message,
         TicketPriority $priority = TicketPriority::Medium,
         ?Service $service = null,
+        array $files = [],
+        ?string $channel = null,
     ): Ticket {
-        $ticket = DB::transaction(function () use ($client, $department, $subject, $message, $priority, $service): Ticket {
+        $ticket = DB::transaction(function () use ($client, $department, $subject, $message, $priority, $service, $files, $channel): Ticket {
             $ticket = Ticket::create([
                 'number' => $this->uniqueNumber(),
                 'client_id' => $client->id,
@@ -42,7 +52,7 @@ class TicketDesk
                 'last_reply_at' => now(),
             ]);
 
-            $ticket->setRelation('firstMessage', $this->addReply($ticket, $client, $message));
+            $ticket->setRelation('firstMessage', $this->addReply($ticket, $client, $message, $files, $channel));
 
             return $ticket;
         });
@@ -50,8 +60,8 @@ class TicketDesk
         $ticket->load('department', 'client');
 
         Activity::log('ticket.opened', "Ticket #{$ticket->number} opened: {$subject}", $ticket, $client);
-        $this->mailer->send('ticket.opened', $client, TemplateMailer::ticketContext($ticket));
-        $this->notifyStaff($ticket, 'admin.ticket_opened', $message);
+        $this->thread->during($ticket, fn () => $this->mailer->send('ticket.opened', $client, TemplateMailer::ticketContext($ticket)), automatic: true);
+        $this->notifyStaff($ticket, 'admin.ticket_opened', self::withFileNames($message, $ticket->getRelation('firstMessage')));
 
         TicketOpened::dispatch($ticket, $ticket->getRelation('firstMessage'));
 
@@ -95,18 +105,21 @@ class TicketDesk
         $this->notifyStaff($ticket, 'admin.ticket_opened', $message);
 
         if ($notifyClient) {
-            $this->mailer->send('ticket.opened', $client, TemplateMailer::ticketContext($ticket));
+            $this->thread->during($ticket, fn () => $this->mailer->send('ticket.opened', $client, TemplateMailer::ticketContext($ticket)), automatic: true);
         }
 
         return $ticket;
     }
 
-    public function replyAsClient(Ticket $ticket, Client $client, string $message): TicketReply
+    /**
+     * @param  list<array{name: string, path: string}>  $files
+     */
+    public function replyAsClient(Ticket $ticket, Client $client, string $message, array $files = [], ?string $channel = null): TicketReply
     {
-        $reply = $this->addReply($ticket, $client, $message);
+        $reply = $this->addReply($ticket, $client, $message, $files, $channel);
         $ticket->update(['status' => TicketStatus::CustomerReply, 'last_reply_at' => now(), 'closed_at' => null]);
 
-        $this->notifyStaff($ticket, 'admin.ticket_reply', $message);
+        $this->notifyStaff($ticket, 'admin.ticket_reply', self::withFileNames($message, $reply));
 
         TicketReplied::dispatch($ticket, $reply);
 
@@ -116,10 +129,12 @@ class TicketDesk
     /**
      * When the reply was translated for the client, $message is what the client gets and
      * $original what the staff member wrote.
+     *
+     * @param  list<array{name: string, path: string}>  $files
      */
-    public function replyAsStaff(Ticket $ticket, Admin $admin, string $message, TicketStatus $status = TicketStatus::Answered, ?string $original = null, ?string $language = null): TicketReply
+    public function replyAsStaff(Ticket $ticket, Admin $admin, string $message, TicketStatus $status = TicketStatus::Answered, ?string $original = null, ?string $language = null, array $files = []): TicketReply
     {
-        $reply = $this->addReply($ticket, $admin, $message);
+        $reply = $this->addReply($ticket, $admin, $message, $files);
 
         if ($original !== null) {
             $reply->forceFill(['original_message' => $original, 'language' => $language])->save();
@@ -132,7 +147,9 @@ class TicketDesk
         ]);
 
         Activity::log('ticket.replied', "Replied to ticket #{$ticket->number}", $ticket);
-        $this->mailer->send('ticket.reply', $ticket->client, TemplateMailer::ticketContext($ticket) + ['reply' => ['message' => $message, 'author' => $admin->name]]);
+        $this->thread->during($ticket, fn () => $this->mailer->send('ticket.reply', $ticket->client, TemplateMailer::ticketContext($ticket) + [
+            'reply' => ['message' => self::withFileNames($message, $reply, Locales::forClient($ticket->client)), 'author' => $admin->name],
+        ]));
 
         TicketReplied::dispatch($ticket, $reply);
 
@@ -145,14 +162,35 @@ class TicketDesk
         Activity::log('ticket.closed', "Ticket #{$ticket->number} closed", $ticket);
     }
 
-    private function addReply(Ticket $ticket, Client|Admin $author, string $message): TicketReply
+    /**
+     * @param  list<array{name: string, path: string}>  $files
+     */
+    private function addReply(Ticket $ticket, Client|Admin $author, string $message, array $files = [], ?string $channel = null): TicketReply
     {
-        return $ticket->replies()->create([
-            'author_type' => $author->getMorphClass(),
-            'author_id' => $author->getKey(),
-            'message' => $message,
-            'ip_address' => app()->runningInConsole() ? null : request()->ip(),
-        ]);
+        return DB::transaction(function () use ($ticket, $author, $message, $files, $channel): TicketReply {
+            $reply = $ticket->replies()->create([
+                'author_type' => $author->getMorphClass(),
+                'author_id' => $author->getKey(),
+                'message' => $message,
+                'ip_address' => app()->runningInConsole() ? null : request()->ip(),
+                'channel' => $channel,
+            ]);
+
+            Attachments::store($reply, $files);
+
+            return $reply;
+        });
+    }
+
+    /**
+     * The message for an email or chat app, with the names of its files. The files themselves stay
+     * on the ticket page, behind the sign-in.
+     */
+    private static function withFileNames(string $message, TicketReply $reply, ?string $locale = null): string
+    {
+        $names = $reply->attachments()->pluck('name');
+
+        return $names->isEmpty() ? $message : $message."\n\n".__('Attached files, on the ticket page: :files', ['files' => $names->implode(', ')], $locale ?? Locales::default());
     }
 
     private function notifyStaff(Ticket $ticket, string $template, string $message): void

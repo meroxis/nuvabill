@@ -8,14 +8,18 @@ use App\Ai\TicketAssistant;
 use App\Enums\TicketStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Admin;
+use App\Models\SavedReply;
 use App\Models\Ticket;
+use App\Models\TicketAttachment;
 use App\Models\TicketDepartment;
 use App\Support\Locales;
 use App\Support\TicketDesk;
+use App\Tickets\Attachments;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class TicketController extends Controller
 {
@@ -44,7 +48,7 @@ class TicketController extends Controller
 
     public function show(Request $request, Ticket $ticket, Claude $claude, TicketAssistant $assistant): View
     {
-        $ticket->load('client', 'department', 'service.product', 'replies.author', 'assignee');
+        $ticket->load('client', 'department', 'service.product', 'replies.author', 'replies.attachments', 'assignee');
         $admin = $request->user('admin');
         $aiReady = $claude->isReady() && $admin->hasPermission('ai.use');
         $summary = $ticket->ai_summary;
@@ -52,6 +56,10 @@ class TicketController extends Controller
         return view('admin.tickets.show', [
             'ticket' => $ticket,
             'staff' => Admin::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id')->all(),
+            // Saved replies with their placeholders already filled in for this ticket.
+            'savedReplies' => SavedReply::query()->orderBy('title')->orderBy('id')->get()
+                ->map(fn (SavedReply $reply): array => ['id' => $reply->id, 'title' => $reply->title, 'text' => $reply->textFor($ticket, $admin)])
+                ->all(),
             'ai' => [
                 'ready' => $aiReady,
                 'drafts' => $aiReady && $claude->isOn('drafts'),
@@ -75,7 +83,7 @@ class TicketController extends Controller
             'translate' => ['boolean'],
             'translation' => ['nullable', 'string', 'max:40000'],
             'translated_from' => ['nullable', 'string', 'max:20000'],
-        ]);
+        ] + Attachments::rules());
 
         $admin = $request->user('admin');
         $message = $data['message'];
@@ -98,9 +106,14 @@ class TicketController extends Controller
             [$original, $message, $language] = [$message, $translated['text'], $translated['language']];
         }
 
-        $desk->replyAsStaff($ticket, $admin, $message, TicketStatus::from($data['status']), $original, $language);
+        $desk->replyAsStaff($ticket, $admin, $message, TicketStatus::from($data['status']), $original, $language, Attachments::fromRequest($request));
 
         return redirect()->route('admin.tickets.show', $ticket)->with('status', __('Reply sent to :email.', ['email' => $ticket->client->email]));
+    }
+
+    public function attachment(Ticket $ticket, TicketAttachment $attachment): StreamedResponse
+    {
+        return Attachments::download($ticket, $attachment);
     }
 
     private static function lines(string $text): string

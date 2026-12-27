@@ -170,6 +170,21 @@ class DefaultDataSeeder extends Seeder
                 {{ company.name }}
                 MD,
             ],
+            'invoice.late_fee' => [
+                'Late fee added',
+                'A late fee was added to invoice {{ invoice.number }}',
+                <<<'MD'
+                Hi {{ client.first_name }},
+
+                Invoice **{{ invoice.number }}** was due on {{ invoice.due_date }} and is still unpaid, so a late fee of **{{ late_fee }}** was added. The amount to pay is now **{{ invoice.balance }}**.
+
+                [Pay now]({{ invoice.url }})
+
+                Services with unpaid invoices are suspended after a few days. If you already paid, please ignore this email.
+
+                {{ company.name }}
+                MD,
+            ],
             'invoice.autopay_failed' => [
                 'Automatic payment failed',
                 'We could not charge your {{ payment_method.name }} for invoice {{ invoice.number }}',

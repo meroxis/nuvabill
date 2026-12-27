@@ -3,10 +3,12 @@ import automationEditor from './automation-editor';
 import { aiMessage, productAi, ticketAi } from './ai-help';
 import { whatsappConnect } from './chat-apps';
 import { showCopied } from './copy-button';
+import { checkFileLimits } from './file-limits';
 import { kbSuggest } from './kb-suggest';
 import { machinePower } from './machine-power';
 import { passkeySubmitButton } from './passkey-form';
 import { phoneApp, registerAdminApp } from './phone-app';
+import { orderQuote } from './order-quote';
 import { priceGrid, resourceOptionEditor } from './resource-option-editor';
 import { resourceQuote, resourceSlider } from './resource-sliders';
 import { liveStats, panelSection, serverPanel } from './server-panel';
@@ -67,6 +69,36 @@ document.addEventListener('change', (event) => {
     if (event.target instanceof HTMLSelectElement && event.target.dataset.autosubmit !== undefined && event.target.form) {
         event.target.form.requestSubmit();
     }
+});
+
+checkFileLimits();
+
+/**
+ * Saved replies: <select data-insert-into="textarea-id"> with the text in each option's data-text.
+ * The text goes in where the cursor is, or replaces the selected text, and the select returns to
+ * its first option. The input event keeps other scripts that watch the box in step.
+ */
+document.addEventListener('change', (event) => {
+    const select = event.target;
+
+    if (!(select instanceof HTMLSelectElement) || select.dataset.insertInto === undefined) {
+        return;
+    }
+
+    const box = document.getElementById(select.dataset.insertInto);
+    const text = select.selectedOptions[0]?.dataset.text ?? '';
+    select.selectedIndex = 0;
+
+    if (!(box instanceof HTMLTextAreaElement) || text === '') {
+        return;
+    }
+
+    const start = box.selectionStart ?? box.value.length;
+    const end = box.selectionEnd ?? box.value.length;
+    box.value = box.value.slice(0, start) + text + box.value.slice(end);
+    box.selectionStart = box.selectionEnd = start + text.length;
+    box.dispatchEvent(new Event('input', { bubbles: true }));
+    box.focus();
 });
 
 /**
@@ -229,6 +261,7 @@ Alpine.data('kbSuggest', kbSuggest);
 Alpine.data('vpsPanel', vpsPanel);
 Alpine.data('resourceSlider', resourceSlider);
 Alpine.data('resourceQuote', resourceQuote);
+Alpine.data('orderQuote', orderQuote);
 Alpine.data('priceGrid', priceGrid);
 Alpine.data('resourceOptionEditor', resourceOptionEditor);
 Alpine.data('serverPanel', serverPanel);
