@@ -113,6 +113,17 @@ Les services avec des factures impayées sont suspendus après quelques jours. S
 
 {{ company.name }}
 MD],
+    'invoice.late_fee' => ['Frais de retard ajoutés à la facture {{ invoice.number }}', <<<'MD'
+Bonjour {{ client.first_name }},
+
+La facture **{{ invoice.number }}** était à régler le {{ invoice.due_date }} et n’est toujours pas payée. Des frais de retard de **{{ late_fee }}** ont donc été ajoutés. Le montant à payer est maintenant de **{{ invoice.balance }}**.
+
+[Payer maintenant]({{ invoice.url }})
+
+Les services avec des factures impayées sont suspendus après quelques jours. Si vous avez déjà payé, ignorez cet e-mail.
+
+{{ company.name }}
+MD],
     'service.welcome' => ['Votre {{ service.product }} est prêt', <<<'MD'
 Bonjour {{ client.first_name }},
 

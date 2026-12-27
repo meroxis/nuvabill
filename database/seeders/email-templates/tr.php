@@ -113,6 +113,17 @@ Merhaba {{ client.first_name }},
 
 {{ company.name }}
 MD],
+    'invoice.late_fee' => ['{{ invoice.number }} faturasına gecikme ücreti eklendi', <<<'MD'
+Merhaba {{ client.first_name }},
+
+**{{ invoice.number }}** faturasının son ödeme tarihi {{ invoice.due_date }} idi ve hâlâ ödenmedi. Bu yüzden **{{ late_fee }}** gecikme ücreti eklendi. Ödenecek tutar artık **{{ invoice.balance }}**.
+
+[Şimdi ödeyin]({{ invoice.url }})
+
+Ödenmemiş faturası olan hizmetler birkaç gün sonra askıya alınır. Zaten ödediyseniz bu e-postayı dikkate almayın.
+
+{{ company.name }}
+MD],
     'service.welcome' => ['{{ service.product }} hizmetiniz hazır', <<<'MD'
 Merhaba {{ client.first_name }},
 

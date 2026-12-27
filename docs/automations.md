@@ -22,6 +22,9 @@ it on.
 | Tell the team about big orders | An email to staff when an order total is over 200. |
 | VIP tickets first | Tickets from clients tagged VIP get high priority and one staff member. |
 
+Only need a late fee, without conditions? Set it in **Settings → General → Automation** instead. An invoice gets one
+late fee, also when both are on.
+
 A new automation is **off** until you switch it on, so you can try it first.
 
 ## What starts an automation

@@ -58,6 +58,28 @@
                     <x-input name="terminate_days" type="number" min="0" max="365" :label="__('Terminate services overdue by (days)')" :value="$settings['automation.terminate_days']" required :help="__('0 turns it off. Termination deletes the account on the server.')" />
                     <x-input name="cancel_unpaid_days" type="number" min="0" max="365" :label="__('Cancel unpaid new orders after (days)')" :value="$settings['orders.cancel_unpaid_days']" :help="__('0 turns it off. A cancelled order frees its stock and server space.')" />
                 </div>
+                <div class="form-grid" id="late-fees" x-data="{ kind: @js(old('late_fee', $settings['billing.late_fee'])) }">
+                    <div class="field">
+                        <label for="f-late_fee">{{ __('Late fee') }}</label>
+                        <select id="f-late_fee" name="late_fee" class="select" x-model="kind">
+                            @foreach (['off' => __('No late fee'), 'percent' => __('Percent of the unpaid amount'), 'fixed' => __('Fixed amount')] as $value => $label)
+                                <option value="{{ $value }}" @selected(old('late_fee', $settings['billing.late_fee']) === $value)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                        <p class="help">{{ __('Added once to an invoice that is not paid in time, without tax. The client gets an email. Invoices due before the day you turn this on get no fee.') }}</p>
+                    </div>
+                    <div x-show="kind !== 'off'" class="field">
+                        <label for="f-late_fee_amount"><span x-text="kind === 'percent' ? @js(__('Fee (percent)')) : @js(__('Fee (:currency)', ['currency' => $settings['billing.currency']]))">{{ __('Late fee') }}</span></label>
+                        <input id="f-late_fee_amount" class="input" type="number" step="0.01" min="0.01" :max="kind === 'percent' ? 100 : 100000" :disabled="kind === 'off'" name="late_fee_amount" value="{{ old('late_fee_amount', $settings['billing.late_fee_amount']) }}" @error('late_fee_amount') aria-invalid="true" aria-describedby="f-late_fee_amount-error" @enderror>
+                        @error('late_fee_amount')<p class="error" id="f-late_fee_amount-error">{{ $message }}</p>@enderror
+                    </div>
+                    <div x-show="kind !== 'off'">
+                        <x-input name="late_fee_days" type="number" min="1" max="90" :label="__('Add the late fee after (days)')" :value="$settings['billing.late_fee_days']" :help="__('Days after the due date.')" ::disabled="kind === 'off'" />
+                    </div>
+                    @if ($feeAutomation)
+                        <p class="flash span-2" data-tone="warn" style="margin:0" x-show="kind !== 'off'">{{ __('The automation “:name” adds a fee too. An invoice gets only one late fee, from whichever comes first.', ['name' => $feeAutomation->name]) }}</p>
+                    @endif
+                </div>
                 <div class="flash" data-tone="info" style="display:grid;gap:.5rem">
                     <span>{{ __('Add this line to your server’s crontab (cPanel → Cron Jobs) so automation, emails and updates run:') }}</span>
                     <code class="mono" style="overflow-wrap:anywhere">{{ $cronCommand }}</code>

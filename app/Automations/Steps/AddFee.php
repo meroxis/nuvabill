@@ -141,6 +141,12 @@ class AddFee extends Step
      */
     private function alreadyHasFee(Invoice $invoice, array $config): bool
     {
+        // One late fee per invoice, whether it came from here or from the late fee setting (also when
+        // staff took that one off again).
+        if (($config['once'] ?? true) && $invoice->late_fee_at !== null) {
+            return true;
+        }
+
         return ($config['once'] ?? true) && $invoice->items()->where('type', self::ITEM_TYPE)->where('description', (string) ($config['description'] ?? ''))->exists();
     }
 

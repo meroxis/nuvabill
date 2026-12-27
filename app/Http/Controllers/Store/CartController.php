@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Store;
 
 use App\Billing\Cart;
+use App\Billing\CartRenewals;
 use App\Billing\ResourceOptions;
 use App\Billing\Taxes;
 use App\Domains\AvailabilityChecker;
@@ -32,6 +33,7 @@ class CartController extends Controller
             'lines' => $lines,
             'total' => $tax['total'],
             'tax' => $tax,
+            'renewals' => app(CartRenewals::class)->texts($lines, $currency, $request->user('web')),
             'discount' => $lines->sum(fn ($line): int => $line->discount),
             'coupon' => $cart->coupon($currency),
             'couponCode' => $cart->couponCode(),

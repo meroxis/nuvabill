@@ -113,6 +113,17 @@ Dienste mit offenen Rechnungen werden nach einigen Tagen gesperrt. Wenn Sie scho
 
 {{ company.name }}
 MD],
+    'invoice.late_fee' => ['Mahngebühr zu Rechnung {{ invoice.number }} hinzugefügt', <<<'MD'
+Hallo {{ client.first_name }},
+
+Rechnung **{{ invoice.number }}** war am {{ invoice.due_date }} fällig und ist noch offen. Deshalb kommt eine Mahngebühr von **{{ late_fee }}** dazu. Zu zahlen sind jetzt **{{ invoice.balance }}**.
+
+[Jetzt bezahlen]({{ invoice.url }})
+
+Dienste mit offenen Rechnungen werden nach einigen Tagen gesperrt. Wenn Sie schon bezahlt haben, ignorieren Sie diese E-Mail bitte.
+
+{{ company.name }}
+MD],
     'service.welcome' => ['Ihr {{ service.product }} ist bereit', <<<'MD'
 Hallo {{ client.first_name }},
 
