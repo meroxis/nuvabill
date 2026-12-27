@@ -30,6 +30,7 @@ class TicketResource extends JsonResource
                 'from' => $reply->isFromStaff() ? 'staff' : 'client',
                 'author' => $reply->authorName(),
                 'message' => $reply->message,
+                'attachments' => $reply->attachments->map(fn ($file): array => ['id' => $file->id, 'name' => $file->name, 'type' => $file->mime, 'size' => $file->size])->all(),
                 'created_at' => $reply->created_at?->toIso8601String(),
             ])),
         ];

@@ -219,6 +219,7 @@ Route::middleware(['auth:web', 'auth.session', 'client.active', 'client.two-fact
     Route::get('tickets/new', [TicketController::class, 'create'])->name('tickets.create');
     Route::post('tickets', [TicketController::class, 'store'])->middleware(['throttle:10,1', 'captcha:tickets'])->name('tickets.store');
     Route::get('tickets/{ticket}', [TicketController::class, 'show'])->name('tickets.show');
+    Route::get('tickets/{ticket}/files/{attachment}', [TicketController::class, 'attachment'])->name('tickets.attachment');
     Route::post('tickets/{ticket}/reply', [TicketController::class, 'reply'])->middleware('throttle:20,1')->name('tickets.reply');
     Route::post('tickets/{ticket}/close', [TicketController::class, 'close'])->name('tickets.close');
 

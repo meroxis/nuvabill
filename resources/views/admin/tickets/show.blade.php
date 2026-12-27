@@ -56,7 +56,7 @@
                             <header>
                                 <b>{{ $reply->authorName() }}</b><span>{{ $reply->isFromStaff() ? __('Staff') : __('Client') }}</span><time datetime="{{ $reply->created_at->toIso8601String() }}">{{ $reply->created_at->translatedFormat('d M Y H:i') }}</time>
                                 @if ($reply->channel)
-                                    <span class="pill">{{ __('via :app', ['app' => $reply->channel === 'whatsapp' ? 'WhatsApp' : 'Telegram']) }}</span>
+                                    <span class="pill">{{ __('via :app', ['app' => $reply->channelLabel()]) }}</span>
                                 @endif
                                 @if ($reply->original_message !== null)
                                     <span class="pill" data-tone="info">{{ __('Sent in :language', ['language' => $languageName($reply->language)]) }}</span>
@@ -96,12 +96,13 @@
                             @else
                                 <div class="message-body" dir="auto">{{ $reply->message }}</div>
                             @endif
+                            <x-ticket-files :reply="$reply" route="admin.tickets.attachment" />
                         </div>
                     </article>
                 @endforeach
             </div>
 
-            <form method="POST" action="{{ route('admin.tickets.reply', $ticket) }}" class="card" style="display:grid;gap:1rem" @if ($ai['ready']) @submit="send($event)" @endif>
+            <form method="POST" enctype="multipart/form-data" action="{{ route('admin.tickets.reply', $ticket) }}" class="card" style="display:grid;gap:1rem" @if ($ai['ready']) @submit="send($event)" @endif>
                 @csrf
                 <div class="field">
                     <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap">
@@ -156,6 +157,8 @@
                     <p class="flash" data-tone="crit" x-show="error" x-text="error" x-cloak role="alert" style="margin:0"></p>
                     <p class="flash" data-tone="info" x-show="notice" x-text="notice" x-cloak role="status" style="margin:0"></p>
                 @endif
+
+                <x-ticket-files-field />
 
                 <div class="form-actions">
                     <select name="status" class="select" style="width:auto" aria-label="{{ __('Status after reply') }}">

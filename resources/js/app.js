@@ -3,6 +3,7 @@ import automationEditor from './automation-editor';
 import { aiMessage, productAi, ticketAi } from './ai-help';
 import { whatsappConnect } from './chat-apps';
 import { showCopied } from './copy-button';
+import { checkFileLimits } from './file-limits';
 import { kbSuggest } from './kb-suggest';
 import { machinePower } from './machine-power';
 import { passkeySubmitButton } from './passkey-form';
@@ -69,6 +70,8 @@ document.addEventListener('change', (event) => {
         event.target.form.requestSubmit();
     }
 });
+
+checkFileLimits();
 
 /**
  * Copy buttons: <button data-copy="text to copy">.
