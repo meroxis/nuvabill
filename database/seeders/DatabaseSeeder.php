@@ -70,7 +70,7 @@ use Throwable;
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Demo client businesses. People in demo data are only ever called Raz or Mer Las.
+     * Demo client businesses. People in demo data are only ever called Mer, Las or Raz.
      *
      * @var list<string>
      */
@@ -132,7 +132,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $admin = Admin::query()->firstOrCreate(['email' => Demo::ADMIN_EMAIL], [
-            'name' => 'Mer Las',
+            'name' => 'Mer',
             'password' => Demo::PASSWORD,
             'role_id' => Role::query()->where('name', 'Owner')->value('id'),
             'is_active' => true,
@@ -150,8 +150,8 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $clients = collect([$demo])->merge(collect(self::COMPANIES)->map(fn (string $company, int $index): Client => Client::factory()->create([
-            'first_name' => $index % 2 === 0 ? 'Mer' : 'Raz',
-            'last_name' => $index % 2 === 0 ? 'Las' : '',
+            'first_name' => ['Mer', 'Raz', 'Las', 'Raz'][$index % 4],
+            'last_name' => '',
             'company_name' => $company,
             'email' => self::slug($company).'@example.com',
         ])))->values();
@@ -657,7 +657,7 @@ class DatabaseSeeder extends Seeder
     }
 
     /**
-     * One more RAM step on a "Mer Las" VPS, so staff see a service with extras: its own row, at the
+     * One more RAM step on a client's VPS, so staff see a service with extras: its own row, at the
      * price of one step, renewed with the plan.
      */
     private function extraRam(Client $client): void
@@ -685,7 +685,7 @@ class DatabaseSeeder extends Seeder
 
     /**
      * Dedicated servers from the hardware inventory: one product sold from six machines whose
-     * BMCs are fakes (Demo::fakeServers() answers for them). DS-101 runs a "Mer Las" server,
+     * BMCs are fakes (Demo::fakeServers() answers for them). DS-101 runs a client's server,
      * DS-103 waits for its disks to be wiped, and DS-102, DS-104, DS-105 and DS-106 are free stock,
      * so one visitor's order does not sell the product out for everyone until the next reset.
      *

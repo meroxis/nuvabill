@@ -12,6 +12,7 @@ use finfo;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Number;
 use Illuminate\Support\Str;
@@ -154,7 +155,11 @@ class Attachments
     /**
      * The checked uploads of a request, ready for TicketDesk.
      *
+     * Every file is checked here once more, just before it is used.
+     *
      * @return list<array{name: string, path: string}>
+     *
+     * @throws ValidationException
      */
     public static function fromRequest(Request $request): array
     {
@@ -162,10 +167,23 @@ class Attachments
             return [];
         }
 
-        return array_values(array_map(
-            fn (UploadedFile $file): array => ['name' => $file->getClientOriginalName(), 'path' => (string) $file->getRealPath()],
-            array_filter((array) $request->file('files'), fn (mixed $file): bool => $file instanceof UploadedFile),
-        ));
+        $files = array_values(array_filter(Arr::wrap($request->file('files')), fn (mixed $file): bool => $file instanceof UploadedFile));
+
+        if (count($files) > self::MAX_FILES) {
+            throw ValidationException::withMessages(['files' => __('validation.max.array', ['attribute' => 'files', 'max' => self::MAX_FILES])]);
+        }
+
+        return array_map(function (UploadedFile $file): array {
+            $problem = $file->isValid()
+                ? self::problem((string) $file->getRealPath(), $file->getClientOriginalName())
+                : __('validation.uploaded', ['attribute' => self::cleanName($file->getClientOriginalName())]);
+
+            if ($problem !== null) {
+                throw ValidationException::withMessages(['files' => $problem]);
+            }
+
+            return ['name' => $file->getClientOriginalName(), 'path' => (string) $file->getRealPath()];
+        }, $files);
     }
 
     public static function bytesLeftToday(Client $client): int
@@ -224,6 +242,8 @@ class Attachments
      * Save checked files on a message. When one cannot be saved, none is kept.
      *
      * @param  list<array{name: string, path: string}>  $files
+     *
+     * @throws AttachmentsNotSaved
      */
     public static function store(TicketReply $reply, array $files): void
     {
@@ -236,22 +256,24 @@ class Attachments
                 $path = self::FOLDER.'/'.$reply->ticket_id.'/'.Str::random(40);
                 $stream = fopen($file['path'], 'rb');
 
-                if ($stream === false || ! self::disk()->put($path, $stream)) {
-                    throw new RuntimeException('A ticket attachment could not be saved. Check the free space and the permissions of storage/app/private.');
+                try {
+                    if ($stream === false || ! self::disk()->put($path, $stream)) {
+                        throw new RuntimeException('A ticket attachment could not be saved. Check the free space and the permissions of storage/app/private.');
+                    }
+                } finally {
+                    if (is_resource($stream)) {
+                        fclose($stream);
+                    }
                 }
 
                 $saved[] = $path;
-
-                if (is_resource($stream)) {
-                    fclose($stream);
-                }
 
                 $reply->attachments()->create(['name' => $name, 'path' => $path, 'mime' => $type[0], 'size' => self::disk()->size($path)]);
             }
         } catch (Throwable $exception) {
             self::disk()->delete($saved);
 
-            throw $exception;
+            throw new AttachmentsNotSaved($exception->getMessage(), previous: $exception);
         }
     }
 

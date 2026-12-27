@@ -9,6 +9,7 @@ the [roadmap](ROADMAP.md).
 
 | Version | Released | Highlights |
 |---|---|---|
+| [0.8.1](https://github.com/meroxis/nuvabill/releases/tag/v0.8.1) | 28 Dec 2026 | Security fixes for ticket files, updated libraries, and small fixes for ticket emails and translated names |
 | [0.8.0](https://github.com/meroxis/nuvabill/releases/tag/v0.8.0) | 27 Dec 2026 | Clients ask to cancel a service, tickets by email with files, late fees, a live order total, view as client, contacts, email confirmation, product and payment names in every language, saved replies |
 | [0.7.4](https://github.com/meroxis/nuvabill/releases/tag/v0.7.4) | 18 Nov 2026 | Search texts in every language, only translated languages offered to Google, a redirect manager with the old WHMCS addresses, fewer copies of the same store page |
 | [0.7.3](https://github.com/meroxis/nuvabill/releases/tag/v0.7.3) | 11 Nov 2026 | Security fixes for sign-ins, staff permissions, affiliates, refunds and disputes, coupons, the marketplace and the installer; every add-on in 12 languages; OpenSRS fixes |
@@ -59,6 +60,35 @@ the [roadmap](ROADMAP.md).
 | [0.1.2](https://github.com/meroxis/nuvabill/releases/tag/v0.1.2) | 26 Sep 2026 | Faster demo resets |
 | [0.1.1](https://github.com/meroxis/nuvabill/releases/tag/v0.1.1) | 26 Sep 2026 | Demo mode and security headers |
 | [0.1.0](https://github.com/meroxis/nuvabill/releases/tag/v0.1.0) | 26 Sep 2026 | First release |
+
+## 0.8.1
+
+[security] A security fix for files on tickets, which came with 0.8.0. Please update soon. Sites that install security
+fixes automatically get this update by themselves.
+
+**Security**
+
+- **Files on tickets:** in 0.8.0 a signed-in client could get a file past the checks on its type and size, and in the
+  worst case could read a file of the server, such as one with passwords in it. Every file is now checked a second time
+  just before it is saved, and only a file that was really uploaded is ever read. Versions before 0.8.0 have no files on
+  tickets.
+- The share image, your own icon, and the screenshots and packages of marketplace developers follow the same rule: only
+  the file that was checked is used. This part also applies to versions before 0.8.0.
+- Laravel, Symfony and other libraries are updated to versions without known security problems.
+
+**Do this after the update**
+
+- If files on tickets were on while your site ran 0.8.0, look through the files clients attached. If one of them holds
+  text from your own server, change the passwords and keys of your site.
+
+**Fixed**
+
+- **Tickets by email:** after a mailbox moves to another server, an email whose sender's clock was wrong is no longer
+  passed over.
+- **Tickets by email:** when the files of an email cannot be saved, for example because the disk is full, the ticket is
+  opened with the text and the names of the files. Before, the whole email was skipped.
+- The page of a service shows the names of its add-ons in the client's language.
+- The name of a payment method in a language you switched off is kept for when you switch the language on again.
 
 ## 0.8.0
 

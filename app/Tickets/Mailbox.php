@@ -86,6 +86,14 @@ class Mailbox
         return $this->inbox()->messages()->sentSince($day)->uids()->min();
     }
 
+    /**
+     * The first email the mail server received this day or later, or null when there is none.
+     */
+    public function firstReceivedSince(DateTimeInterface $day): ?int
+    {
+        return $this->inbox()->messages()->since($day)->uids()->min();
+    }
+
     public function size(int $uid): int
     {
         $data = $this->connection?->connection()->size($uid)->first()?->tokenAt(3);

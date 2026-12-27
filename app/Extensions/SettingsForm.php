@@ -88,7 +88,8 @@ final class SettingsForm
 
     /**
      * The settings to save: a secret field left empty keeps its saved value, and so does every
-     * field marked "owner" when the staff member is not an owner.
+     * field marked "owner" when the staff member is not an owner. A name in a language that is
+     * switched off now has no field, and stays for when the language comes back.
      *
      * @param  array<string, array<string, mixed>>  $fields
      * @param  array<string, mixed>  $input  The validated input.
@@ -103,6 +104,10 @@ final class SettingsForm
             $value = $input['settings'][$key] ?? null;
             $keepsSaved = (! $owner && self::isOwnerOnly($field)) || (self::isSecret($field) && blank($value));
             $settings[$key] = $keepsSaved ? ($current[$key] ?? null) : $value;
+        }
+
+        if (isset($fields['display_name'])) {
+            $settings += array_filter($current, fn (int|string $key): bool => str_starts_with((string) $key, 'display_name_'), ARRAY_FILTER_USE_KEY);
         }
 
         return $settings;

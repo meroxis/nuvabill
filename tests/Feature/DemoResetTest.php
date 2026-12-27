@@ -139,10 +139,10 @@ class DemoResetTest extends TestCase
             $vps = Product::query()->where('slug', 'vps-2')->with('group')->sole();
             $this->get(route('store.product', [$vps->group, $vps]))->assertOk()->assertSee('Customize your server')->assertSee('The plan includes 4 GB.');
 
-            // "Mer Las" has one more RAM step on a VPS, renewed at the price of one step.
+            // Mer has one more RAM step on a VPS, renewed at the price of one step.
             $ram = ServiceResourceOption::query()->with('service.client', 'service.product')->sole();
             $this->assertSame(['ram', 1, 1024, 300], [$ram->kind, $ram->steps, $ram->step_size, $ram->recurring_amount]);
-            $this->assertSame(['Mer', 'Las'], [$ram->service->client->first_name, $ram->service->client->last_name]);
+            $this->assertSame(['Mer', ''], [$ram->service->client->first_name, $ram->service->client->last_name]);
             $this->assertSame('virtualizor', $ram->service->product->server_module);
 
             $product = Product::query()->where('name', 'Dedicated E-2388G')->with('group')->sole();
@@ -166,7 +166,7 @@ class DemoResetTest extends TestCase
             $this->assertSame(Demo::BMC_HOSTS, $machines->sortKeys()->pluck('bmc_host')->values()->all());
             $this->assertSame('192.0.2.21', $machines['DS-101']->bmc_host);
             $this->assertSame(ServiceStatus::Active, $machines['DS-101']->service->status);
-            $this->assertSame(['Mer', 'Las'], [$machines['DS-101']->service->client->first_name, $machines['DS-101']->service->client->last_name]);
+            $this->assertSame(['Mer', ''], [$machines['DS-101']->service->client->first_name, $machines['DS-101']->service->client->last_name]);
             $this->assertNotNull($machines['DS-101']->provisioned_at);
 
             foreach ($machines as $machine) {
@@ -217,7 +217,7 @@ class DemoResetTest extends TestCase
             $this->section($vps, 'rescue')->assertJsonPath('data.enabled', false);
             $this->section($vps, 'activity')->assertJsonCount(2, 'data.tasks')->assertJsonCount(2, 'data.logs');
 
-            // "Mer Las" sees the dedicated server's power state from its fake BMC, and none of the BMC details.
+            // Mer sees the dedicated server's power state from its fake BMC, and none of the BMC details.
             $machine = Machine::query()->where('name', 'DS-101')->sole();
             $dedicated = $machine->service;
             $this->flushSession();

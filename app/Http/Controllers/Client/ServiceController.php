@@ -61,6 +61,7 @@ class ServiceController extends Controller
         $canChangePlan = $changes->enabled() && $service->status === ServiceStatus::Active && $changes->targets($service)->isNotEmpty();
         $pendingChange = $changes->enabled() ? $changes->pendingFor($service) : null;
         ContentLanguages::show([$service->product, $pendingChange?->toProduct]);
+        ContentLanguages::showServiceAddons($service->addons);
 
         return view('theme::client.services.show', [
             'service' => $service,

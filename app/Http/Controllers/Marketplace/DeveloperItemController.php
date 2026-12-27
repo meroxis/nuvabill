@@ -44,9 +44,9 @@ class DeveloperItemController extends Controller
     {
         $developer = $this->developer($request);
         $data = $this->validated($request);
-        $request->validate(['package' => ['required', 'file', 'mimes:zip', 'max:20480'], 'own_code' => ['accepted']], ['own_code.accepted' => __('Please confirm you own this code.')]);
+        $package = $request->validate(['package' => ['required', 'file', 'mimes:zip', 'max:20480'], 'own_code' => ['accepted']], ['own_code.accepted' => __('Please confirm you own this code.')])['package'];
 
-        $item = DB::transaction(function () use ($developer, $data, $request): MarketplaceItem {
+        $item = DB::transaction(function () use ($developer, $data): MarketplaceItem {
             $item = $developer->items()->create($this->attributes($data) + [
                 'slug' => $data['slug'],
                 'type' => $data['type'],
@@ -54,7 +54,7 @@ class DeveloperItemController extends Controller
                 'status' => MarketplaceItem::STATUS_DRAFT,
             ]);
 
-            $screenshots = $this->storeScreenshots($item, $request->file('screenshots', []));
+            $screenshots = $this->storeScreenshots($item, $data['screenshots'] ?? []);
 
             if ($screenshots !== null) {
                 $item->update(['screenshots' => $screenshots]);
@@ -63,7 +63,7 @@ class DeveloperItemController extends Controller
             return $item;
         });
 
-        $version = $uploader->upload($item, $request->file('package'), $request->input('changelog'));
+        $version = $uploader->upload($item, $package, $request->input('changelog'));
 
         if ($version->status !== MarketplaceVersion::STATUS_PENDING) {
             return $this->forgetFailedItem($item, $version);
@@ -90,7 +90,7 @@ class DeveloperItemController extends Controller
         $this->authorizeItem($request, $item);
         $data = $this->validated($request, $item);
         $attributes = $this->attributes($data);
-        $screenshots = $this->storeScreenshots($item, $request->file('screenshots', []));
+        $screenshots = $this->storeScreenshots($item, $data['screenshots'] ?? []);
 
         if ($screenshots !== null) {
             $attributes['screenshots'] = $screenshots;
@@ -132,9 +132,9 @@ class DeveloperItemController extends Controller
     public function upload(Request $request, MarketplaceItem $item, VersionUploader $uploader): RedirectResponse
     {
         $this->authorizeItem($request, $item);
-        $request->validate(['package' => ['required', 'file', 'mimes:zip', 'max:20480'], 'changelog' => ['nullable', 'string', 'max:'.ListingLimits::CHANGELOG]]);
+        $data = $request->validate(['package' => ['required', 'file', 'mimes:zip', 'max:20480'], 'changelog' => ['nullable', 'string', 'max:'.ListingLimits::CHANGELOG]]);
 
-        $version = $uploader->upload($item, $request->file('package'), $request->input('changelog'));
+        $version = $uploader->upload($item, $data['package'], $request->input('changelog'));
 
         return back()->with($version->status === MarketplaceVersion::STATUS_PENDING ? 'status' : 'error', $version->status === MarketplaceVersion::STATUS_PENDING
             ? __('Version :version sent for review.', ['version' => $version->version])

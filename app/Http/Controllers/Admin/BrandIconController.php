@@ -21,13 +21,13 @@ class BrandIconController extends Controller
             return back()->withErrors(['icon' => __('Your own icon needs a White-label License.')]);
         }
 
-        $request->validate([
+        $data = $request->validate([
             'icon' => ['required', 'file', 'mimes:png', 'mimetypes:image/png', 'max:2048', 'dimensions:min_width='.BrandIcon::MIN_SIZE.',ratio=1'],
         ], [
             'icon.dimensions' => __('Use a square PNG of at least :size × :size pixels.', ['size' => BrandIcon::MIN_SIZE]),
         ]);
 
-        BrandIcon::store($request->file('icon'));
+        BrandIcon::store($data['icon']);
         Activity::log('settings.icon', 'Site icon changed');
 
         return back()->with('status', __('Your icon is saved. Browsers may take a moment to show the new tab icon.'));

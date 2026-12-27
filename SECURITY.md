@@ -34,7 +34,7 @@ Security fixes go into the **newest release**. Nuvabill has not reached 1.0 yet,
 
 | Version | Security fixes |
 |---|---|
-| Latest 0.4.x release | Yes |
+| Newest release | Yes |
 | Older releases | No: update from the **Updates** page |
 
 ## How fixes reach your site

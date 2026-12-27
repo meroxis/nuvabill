@@ -8,6 +8,7 @@ use App\Models\Ticket;
 use App\Models\TicketAttachment;
 use App\Models\TicketDepartment;
 use App\Models\TicketEmail;
+use App\Models\TicketReply;
 use App\Support\AttentionList;
 use App\Support\ClientPrivacy;
 use App\Support\TicketDesk;
@@ -15,10 +16,13 @@ use App\Tickets\DkimVerifier;
 use App\Tickets\Mailbox;
 use App\Tickets\MailIntake;
 use DateTimeInterface;
+use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
+use Mockery;
 use RuntimeException;
 use Symfony\Component\Mime\Crypto\DkimSigner;
 use Symfony\Component\Mime\Email;
@@ -347,6 +351,50 @@ class TicketMailTest extends TestCase
         $this->assertSame(69, TicketEmail::query()->count());
     }
 
+    public function test_a_renumbered_mailbox_goes_by_the_day_emails_were_received_when_the_server_kept_it(): void
+    {
+        $this->artisan('nuvabill:ticket-mail');
+        $this->travel(3)->days();
+        $wrongClock = $this->email('Sent with a wrong clock', 'Hi')->date(now()->subYears(2));
+        $this->mailbox->validity = 2;
+        $this->mailbox->emails = [
+            1 => $this->signed($this->email('Before the mailbox was connected', 'Old')->date(now()->subDays(30))),
+            2 => $this->signed($wrongClock),
+        ];
+        $this->mailbox->received = [1 => now()->subDays(30)->getTimestamp()];
+
+        $this->artisan('nuvabill:ticket-mail');
+
+        $this->assertSame(['Sent with a wrong clock'], Ticket::query()->pluck('subject')->all());
+    }
+
+    public function test_the_text_of_an_email_is_kept_when_its_files_cannot_be_saved(): void
+    {
+        // Another message of this client uses up the daily limit just before this one is saved.
+        TicketReply::creating(function (TicketReply $reply): void {
+            if ($reply->channel === 'email' && ! str_contains($reply->message, 'could not be saved')) {
+                throw ValidationException::withMessages(['files' => 'You sent many files today.']);
+            }
+        });
+        $email = $this->email('Limit', 'My site is down');
+        $email->attach('%PDF-1.4 invoice', 'invoice.pdf', 'application/pdf');
+
+        $this->assertSame(TicketEmail::OPENED, $this->receive($this->signed($email))?->result);
+        $this->assertSame("My site is down\n\nFiles that could not be saved: invoice.pdf", Ticket::query()->sole()->replies()->sole()->message);
+
+        // The disk is full.
+        TicketReply::flushEventListeners();
+        Storage::shouldReceive('disk')->andReturn($disk = Mockery::mock(Filesystem::class));
+        $disk->shouldReceive('put')->andReturn(false);
+        $disk->shouldReceive('delete')->andReturn(true);
+        $email = $this->email('Disk', 'Still down');
+        $email->attach('%PDF-1.4 invoice', 'invoice.pdf', 'application/pdf');
+
+        $this->assertSame(TicketEmail::OPENED, $this->receive($this->signed($email))?->result);
+        $this->assertSame("Still down\n\nFiles that could not be saved: invoice.pdf", Ticket::query()->where('subject', 'Disk')->sole()->replies()->sole()->message);
+        $this->assertSame([], glob(storage_path('app/private/ticket-mail-*')));
+    }
+
     public function test_the_email_log_goes_with_the_client_after_their_address_changed(): void
     {
         $this->receive($this->email('Not signed', 'Hi')->toString());
@@ -466,6 +514,9 @@ class FakeMailbox extends Mailbox
     /** @var array<int, int> */
     public array $sizes = [];
 
+    /** @var array<int, int> When each email was received; an email not listed was received now. */
+    public array $received = [];
+
     /** @var list<int> */
     public array $read = [];
 
@@ -492,6 +543,11 @@ class FakeMailbox extends Mailbox
         $dates = array_map(fn (string $source): int => preg_match('/^Date: (.+)$/m', $source, $match) === 1 ? (int) strtotime($match[1]) : 0, $this->emails);
 
         return array_key_first(array_filter($dates, fn (int $date): bool => $date >= $day->getTimestamp()));
+    }
+
+    public function firstReceivedSince(DateTimeInterface $day): ?int
+    {
+        return array_key_first(array_filter($this->emails, fn (int $uid): bool => ($this->received[$uid] ?? now()->getTimestamp()) >= $day->getTimestamp(), ARRAY_FILTER_USE_KEY));
     }
 
     public function size(int $uid): int

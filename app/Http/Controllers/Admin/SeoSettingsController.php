@@ -15,6 +15,7 @@ use App\Support\Activity;
 use App\Support\Settings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -75,8 +76,8 @@ class SeoSettingsController extends Controller
 
         SeoTranslations::save(SeoTranslations::HOME, $data['seo_translations'] ?? []);
 
-        if ($request->hasFile('share_image')) {
-            ShareImage::store($request->file('share_image'));
+        if (($data['share_image'] ?? null) instanceof UploadedFile) {
+            ShareImage::store($data['share_image']);
         }
 
         Sitemap::forget();

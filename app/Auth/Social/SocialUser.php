@@ -16,7 +16,7 @@ final readonly class SocialUser
     ) {}
 
     /**
-     * Split a full name such as "Mer Las" into first ("Mer") and last ("Las") name.
+     * Split a full name at its last space into first and last name.
      *
      * @return array{0: string, 1: string}
      */

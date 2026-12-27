@@ -13,6 +13,7 @@ use App\Support\ClientPrivacy;
 use App\Support\TicketDesk;
 use App\Tickets\Attachments;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
@@ -179,6 +180,30 @@ class TicketAttachmentsTest extends TestCase
         $this->assertSame('100% ready.txt', Attachments::cleanName('100% ready.txt'));
         $this->attach('100% ready.txt', 'x');
         $this->get(route('client.tickets.attachment', [$this->ticket, TicketAttachment::query()->latest('id')->first()]))->assertOk();
+    }
+
+    public function test_files_are_checked_again_when_they_are_taken_from_the_request(): void
+    {
+        $take = fn (UploadedFile ...$files): array => Attachments::fromRequest(Request::create('/', 'POST', [], [], ['files' => $files]));
+        $refused = function (UploadedFile $file) use ($take): void {
+            try {
+                $take($file);
+                $this->fail('The file was taken: '.$file->getClientOriginalName());
+            } catch (ValidationException $exception) {
+                $this->assertArrayHasKey('files', $exception->errors());
+            }
+        };
+
+        $this->assertSame(['a.txt'], array_column($take(UploadedFile::fake()->createWithContent('a.txt', 'a')), 'name'));
+
+        // A type that is not allowed, and content that is not what the name says.
+        $refused(UploadedFile::fake()->createWithContent('a.exe', 'MZ'));
+        $refused(UploadedFile::fake()->createWithContent('a.png', '<script>'));
+        // An upload that did not finish.
+        $refused(new UploadedFile(base_path('composer.json'), 'a.txt', 'text/plain', UPLOAD_ERR_PARTIAL, true));
+
+        $this->expectException(ValidationException::class);
+        $take(...array_map(fn (int $n) => UploadedFile::fake()->createWithContent("{$n}.txt", 'a'), range(1, Attachments::MAX_FILES + 1)));
     }
 
     public function test_files_can_be_switched_off(): void

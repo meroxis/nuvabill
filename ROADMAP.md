@@ -37,6 +37,7 @@ already shipped is in the [changelog](CHANGELOG.md).
 | 0.7.3 | Security fixes for sign-ins, permissions, billing, the marketplace and the installer; every add-on in 12 languages |
 | 0.7.4 | Search texts in every language, only translated languages offered to Google, a redirect manager with the old WHMCS addresses, fewer copies of the same store page |
 | 0.8.0 | Clients ask to cancel a service, tickets by email with files, late fees, a live order total, view as client, contacts, email confirmation, product and payment names in every language, saved replies |
+| 0.8.1 | Security fixes for ticket files, updated libraries, and small fixes for ticket emails and translated names |
 
 ## Next
 

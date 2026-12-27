@@ -147,7 +147,7 @@ own system. Addresses on your own network are refused, redirects are not followe
 {
     "trigger": "invoice.overdue",
     "subject": {"type": "invoice", "id": 313, "label": "INV-0313"},
-    "client": {"id": 7, "name": "Mer Las", "email": "mer@example.com", "country": "IQ", "tags": ["VIP"]},
+    "client": {"id": 7, "name": "Mer", "email": "mer@example.com", "country": "IQ", "tags": ["VIP"]},
     "data": {"invoice": {"number": "INV-0313", "total": "$52.50", "due_date": "22 Sep 2026", "url": "..."}},
     "sent_at": "2026-09-29T09:00:12+00:00"
 }

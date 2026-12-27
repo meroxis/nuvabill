@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Throwable;
 
 /**
@@ -151,8 +152,12 @@ class MailIntake
     }
 
     /**
-     * Where to go on in a mailbox with new numbers. By the date the sender wrote, because a moved
-     * email can count as received today. A day is added, for clocks and time zones that differ.
+     * Where to go on in a mailbox with new numbers. A day is added, for clocks and time zones that
+     * differ.
+     *
+     * The day an email was received is best: the sender cannot get it wrong. But after some moves
+     * every email counts as received today. So that day is only used when it leaves out at least the
+     * oldest email, and else the date the sender wrote.
      */
     private function lastBeforeRenumbering(int $newest): int
     {
@@ -163,7 +168,12 @@ class MailIntake
             return max(0, $newest - self::EMAILS_PER_RUN);
         }
 
-        $first = $this->mailbox->firstSentSince(Carbon::createFromTimestamp($time)->subDay());
+        $since = Carbon::createFromTimestamp($time)->subDay();
+        $first = $this->mailbox->firstReceivedSince($since);
+
+        if ($first !== null && $first === ($this->mailbox->after(0, 1)[0] ?? null)) {
+            $first = $this->mailbox->firstSentSince($since);
+        }
 
         return $first === null ? $newest : $first - 1;
     }
@@ -286,19 +296,40 @@ class MailIntake
             $message = trim(mb_strcut(mb_substr($email->text(), 0, 19000), 0, 60000));
             $message = $message !== '' ? $message : __('(No text)', [], Locales::forClient($client));
 
-            if ($notSaved !== []) {
-                $message .= "\n\n".__('Files that could not be saved: :files', ['files' => implode(', ', array_slice($notSaved, 0, 10))], Locales::forClient($client));
-            }
-
             // Logged first, so an error further on never makes the same email count twice.
             $log = $this->log($fingerprint, $email->from(), $email->subject(), $ticket === null ? TicketEmail::OPENED : TicketEmail::REPLIED, null, $client);
 
-            try {
+            $send = function (array $files, array $notSaved) use ($email, $client, $ticket, $message): Ticket {
+                if ($notSaved !== []) {
+                    $message .= "\n\n".__('Files that could not be saved: :files', ['files' => implode(', ', array_slice($notSaved, 0, 10))], Locales::forClient($client));
+                }
+
                 if ($ticket !== null) {
                     $this->desk->replyAsClient($ticket, $client, $message, $files, 'email');
-                } else {
-                    $subject = $email->newSubject();
-                    $ticket = $this->desk->open($client, $this->department(), $subject !== '' ? $subject : __('(No subject)', [], Locales::forClient($client)), $message, files: $files, channel: 'email');
+
+                    return $ticket;
+                }
+
+                $subject = $email->newSubject();
+
+                return $this->desk->open($client, $this->department(), $subject !== '' ? $subject : __('(No subject)', [], Locales::forClient($client)), $message, files: $files, channel: 'email');
+            };
+
+            try {
+                try {
+                    $ticket = $send($files, $notSaved);
+                } catch (AttachmentsNotSaved|ValidationException $exception) {
+                    // Nothing was saved: the disk is full, or another message just used up the daily
+                    // limit. What the client wrote must not get lost with the files.
+                    if ($files === [] || ($exception instanceof ValidationException && ! isset($exception->errors()['files']))) {
+                        throw $exception;
+                    }
+
+                    if ($exception instanceof AttachmentsNotSaved) {
+                        report($exception);
+                    }
+
+                    $ticket = $send([], [...array_map(fn (array $file): string => Attachments::cleanName($file['name']), $files), ...$notSaved]);
                 }
             } catch (Throwable $exception) {
                 report($exception);

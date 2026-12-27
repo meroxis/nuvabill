@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\Product;
 use App\Models\ProductAddon;
 use App\Models\ProductGroup;
+use App\Models\ServiceAddon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
@@ -70,6 +71,31 @@ class ContentLanguages
         $models = collect($models)->filter();
         self::load($models);
         $models->each(fn (Model $model) => $model->showInPageLanguage());
+    }
+
+    /**
+     * Shows the add-ons of a service in the page's language. Their name is a copy from the day of
+     * the order, so the translation comes from the add-on in the store, and the copy stays as it is.
+     *
+     * @param  iterable<ServiceAddon>  $addons
+     */
+    public static function showServiceAddons(iterable $addons): void
+    {
+        $locale = app()->getLocale();
+
+        if ($locale === Locales::default()) {
+            return;
+        }
+
+        $addons = Collection::make($addons)->loadMissing('addon');
+        self::load($addons->pluck('addon'));
+
+        foreach ($addons as $addon) {
+            if (filled($title = $addon->addon?->translationFor($locale)?->title)) {
+                $addon->setAttribute('name', $title);
+                $addon->syncOriginalAttribute('name');
+            }
+        }
     }
 
     /**

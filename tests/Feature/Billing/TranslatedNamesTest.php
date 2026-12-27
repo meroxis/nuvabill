@@ -12,6 +12,7 @@ use App\Models\Product;
 use App\Models\ProductAddon;
 use App\Models\ProductGroup;
 use App\Models\Service;
+use App\Models\ServiceAddon;
 use App\Seo\Seo;
 use App\Support\ContentLanguages;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -90,6 +91,21 @@ class TranslatedNamesTest extends TestCase
         $this->assertSame('Starter hosting', $this->product->fresh()->name);
     }
 
+    public function test_the_service_page_shows_add_ons_in_the_clients_language(): void
+    {
+        $client = Client::factory()->create(['language' => 'de']);
+        $service = Service::factory()->for($client)->for($this->product)->create(['status' => ServiceStatus::Active]);
+        $addon = ProductAddon::factory()->create(['name' => 'Daily backups']);
+        $addon->saveTranslation('de', 'Tägliche Sicherungen', null);
+        $row = $service->addons()->create(['product_addon_id' => $addon->id, 'name' => 'Daily backups', 'recurring_amount' => 200, 'status' => ServiceAddon::STATUS_ACTIVE]);
+        $service->addons()->create(['product_addon_id' => ProductAddon::factory()->create(['name' => 'Extra care'])->id, 'name' => 'Extra care', 'recurring_amount' => 100, 'status' => ServiceAddon::STATUS_ACTIVE]);
+        $this->actingAs($client, 'web');
+
+        $this->get(route('client.services.show', $service).'?lang=de')->assertOk()->assertSee('Tägliche Sicherungen')->assertSee('Extra care')->assertDontSee('Daily backups');
+        $this->get(route('client.services.show', $service).'?lang=en')->assertOk()->assertSee('Daily backups')->assertDontSee('Tägliche Sicherungen');
+        $this->assertSame('Daily backups', $row->fresh()->name);
+    }
+
     public function test_staff_write_the_names_in_the_product_group_and_add_on_forms(): void
     {
         $this->signInAdmin(Admin::factory()->create());
@@ -148,5 +164,16 @@ class TranslatedNamesTest extends TestCase
         $this->assertSame('Pay at the bank', $name('en'));
         $this->assertSame('Bei der Bank zahlen', $name('de'));
         $this->assertSame('Pay at the bank', $name('ckb'));
+
+        // The name in a language that is switched off for now is still there when it comes back.
+        app()->setLocale('en');
+        $this->setSettings(['locale.enabled' => ['en', 'ckb']]);
+        $this->put(route('admin.settings.gateways.update', 'banktransfer'), ['enabled' => '1', 'settings' => [
+            'display_name' => 'Pay by bank', 'instructions' => 'Pay to our bank.',
+        ]])->assertSessionHasNoErrors();
+        $this->setSettings(['locale.enabled' => ['en', 'de', 'ckb']]);
+
+        $this->assertSame('Pay by bank', $name('en'));
+        $this->assertSame('Bei der Bank zahlen', $name('de'));
     }
 }
