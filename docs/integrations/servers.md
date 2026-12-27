@@ -78,6 +78,12 @@ For modules that support them, the admin service page has a **Client access** ca
 
 - **Connection**: username `root` (or a reseller), and a WHM API token from **WHM → Development → Manage API Tokens**.
   Port 2087.
+- **Token permissions**: Create Accounts, Suspend/Unsuspend Accounts, Terminate Accounts, Upgrade/Downgrade Accounts
+  and Create User Session (for the login link). Add Basic WHM Functions and Basic System Information so **Test
+  connection** can check them: it warns when one is missing. Add-ons that show cPanel tools in the client area also
+  need "Perform cPanel API and UAPI functions through the WHM API".
+- **If a login link fails**: clients see a general message, and the reason is in the activity log. The same goes for
+  DirectAdmin and Plesk.
 - **Plan setting**: the WHM package.
 - **What it does**: create, suspend, unsuspend, terminate and change package. Clients open cPanel with one click,
   without a password.

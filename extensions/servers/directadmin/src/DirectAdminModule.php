@@ -6,6 +6,7 @@ use App\Extensions\Servers\Module;
 use App\Extensions\Servers\ModuleResult;
 use App\Models\Server;
 use App\Models\Service;
+use App\Support\Locales;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
@@ -126,21 +127,43 @@ class DirectAdminModule extends Module
         $server = $service->server;
 
         if ($server === null || blank($service->username)) {
-            return null;
+            return $this->loginFailed($service, $server === null ? 'no server is assigned.' : 'the service has no username.');
         }
 
         try {
-            $url = $this->baseUrl($server).'/api/login/url';
+            // DirectAdmin wants the password or login key in the body too. Redirects are not
+            // followed, so it never goes to another address.
             $response = $this->request($server, $this->adminUsername($server).'|'.$service->username)
+                ->withoutRedirecting()
+                ->acceptJson()
                 ->asJson()
-                ->post($url, ['redirectURL' => '/']);
-        } catch (ConnectionException|RuntimeException) {
-            return null;
+                ->post(Locales::inEnglish(fn (): string => $this->baseUrl($server)).'/api/login-keys/urls', [
+                    'allowNetworks' => [],
+                    'currentPassword' => $this->secret($server),
+                ]);
+        } catch (ConnectionException|RuntimeException $exception) {
+            return $this->loginFailed($service, $exception->getMessage());
         }
 
         $url = $response->successful() ? $response->json('url') : null;
 
-        return is_string($url) && $url !== '' ? $url : null;
+        return is_string($url) && $url !== '' ? $url : $this->loginFailed($service, $this->loginError($response));
+    }
+
+    /**
+     * Why DirectAdmin gave no login link, in English for the activity log.
+     */
+    private function loginError(Response $response): string
+    {
+        $message = $response->successful() ? '' : $this->plainText(is_string($response->json('message')) ? $response->json('message') : '');
+
+        return match (true) {
+            $message !== '' => $message,
+            $response->status() === 401, $response->status() === 403, $this->isLoginPage($response) => 'DirectAdmin rejected the username or login key.',
+            $response->status() === 404 => 'DirectAdmin has no login links at this address (HTTP 404). Update DirectAdmin.',
+            $response->successful() => 'DirectAdmin did not return a sign-in link.',
+            default => "DirectAdmin returned HTTP {$response->status()}.",
+        };
     }
 
     /**
@@ -240,7 +263,12 @@ class DirectAdminModule extends Module
 
     private function request(Server $server, string $username): PendingRequest
     {
-        return Http::withBasicAuth($username, (string) ($server->api_token ?: $server->password));
+        return Http::withBasicAuth($username, $this->secret($server));
+    }
+
+    private function secret(Server $server): string
+    {
+        return (string) ($server->api_token ?: $server->password);
     }
 
     /**

@@ -96,7 +96,13 @@ class ServerController extends Controller
     {
         $result = $provisioner->testConnection($server);
 
-        return back()->with($result->success ? 'status' : 'error', $result->message);
+        $tone = match (true) {
+            ! $result->success => 'error',
+            ($result->data['warning'] ?? false) === true => 'warning',
+            default => 'status',
+        };
+
+        return back()->with($tone, $result->message);
     }
 
     /**
