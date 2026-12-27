@@ -50,6 +50,7 @@ use App\Http\Controllers\Admin\QuoteController;
 use App\Http\Controllers\Admin\RegistrarController;
 use App\Http\Controllers\Admin\ResourceOptionController;
 use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\SavedReplyController;
 use App\Http\Controllers\Admin\SecurityController;
 use App\Http\Controllers\Admin\SeoRedirectController;
 use App\Http\Controllers\Admin\SeoSettingsController;
@@ -285,6 +286,11 @@ Route::middleware(['auth:admin', 'auth.session', 'admin.can', 'admin.two-factor'
         Route::post('tickets/{ticket}/reply', [TicketController::class, 'reply'])->name('tickets.reply');
         Route::post('tickets/{ticket}/close', [TicketController::class, 'close'])->name('tickets.close');
         Route::post('tickets/{ticket}/assign', [TicketController::class, 'assign'])->name('tickets.assign');
+
+        Route::get('saved-replies', [SavedReplyController::class, 'index'])->name('saved-replies.index');
+        Route::post('saved-replies', [SavedReplyController::class, 'store'])->name('saved-replies.store');
+        Route::put('saved-replies/{savedReply}', [SavedReplyController::class, 'update'])->name('saved-replies.update');
+        Route::delete('saved-replies/{savedReply}', [SavedReplyController::class, 'destroy'])->name('saved-replies.destroy');
 
         Route::middleware(['admin.can:ai.use', 'throttle:30,1'])->prefix('tickets/{ticket}/ai')->name('tickets.ai.')->group(function (): void {
             Route::post('summary', [TicketAiController::class, 'summary'])->name('summary');

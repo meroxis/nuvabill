@@ -5381,5 +5381,18 @@
     "Old WHMCS addresses reach Nuvabill": "Os endereços antigos do WHMCS chegam ao Nuvabill",
     "Old WHMCS addresses are not forwarded, so there is nothing to check.": "Os endereços antigos do WHMCS não são redirecionados, então não há nada para verificar.",
     "Your web server answers old .php addresses itself, so they cannot be forwarded.": "Seu servidor web responde ele mesmo aos endereços .php antigos, então eles não podem ser redirecionados.",
-    "Send unknown .php addresses to index.php. See the installation guide.": "Envie os endereços .php desconhecidos para index.php. Veja o guia de instalação."
+    "Send unknown .php addresses to index.php. See the installation guide.": "Envie os endereços .php desconhecidos para index.php. Veja o guia de instalação.",
+    "Saved replies": "Respostas salvas",
+    "Answers you write once. Insert one into a ticket reply, then change it before you send.": "Respostas que você escreve uma vez. Insira uma na resposta a um ticket e ajuste antes de enviar.",
+    "No saved replies yet": "Nenhuma resposta salva ainda",
+    "Add the answers you send most often, such as how to point a domain to your nameservers.": "Adicione as respostas que você mais envia, como apontar um domínio para os seus servidores de nomes.",
+    "Text": "Texto",
+    "New saved reply": "Nova resposta salva",
+    "For example Nameservers": "Por exemplo, Servidores de nomes",
+    "These are filled in for the ticket when you insert the reply.": "Eles são preenchidos com os dados do ticket quando você insere a resposta.",
+    "Insert a saved reply": "Inserir uma resposta salva",
+    "Edit saved replies": "Editar respostas salvas",
+    "Saved reply added.": "Resposta salva adicionada.",
+    "Saved reply saved.": "Resposta salva atualizada.",
+    "Saved reply deleted.": "Resposta salva excluída."
 }

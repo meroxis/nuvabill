@@ -117,6 +117,18 @@
                     @error('message')<p class="error">{{ $message }}</p>@enderror
                 </div>
 
+                @if ($savedReplies !== [])
+                    <div class="form-actions">
+                        <select class="select" style="width:auto;max-width:100%" data-insert-into="f-message" aria-label="{{ __('Insert a saved reply') }}">
+                            <option value="">{{ __('Insert a saved reply') }}</option>
+                            @foreach ($savedReplies as $saved)
+                                <option value="{{ $saved['id'] }}" data-text="{{ $saved['text'] }}">{{ $saved['title'] }}</option>
+                            @endforeach
+                        </select>
+                        <a href="{{ route('admin.saved-replies.index') }}" style="font-size:.85rem">{{ __('Edit saved replies') }}</a>
+                    </div>
+                @endif
+
                 @if ($ai['drafts'])
                     <div class="ai-tools">
                         <button type="button" class="btn btn-sm" @click="draft()" :disabled="busy !== ''">

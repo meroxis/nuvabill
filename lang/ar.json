@@ -5381,5 +5381,18 @@
     "Old WHMCS addresses reach Nuvabill": "عناوين WHMCS القديمة تصل إلى Nuvabill",
     "Old WHMCS addresses are not forwarded, so there is nothing to check.": "لا يتم تحويل عناوين WHMCS القديمة، فلا يوجد ما يمكن فحصه.",
     "Your web server answers old .php addresses itself, so they cannot be forwarded.": "خادم الويب يجيب على عناوين .php القديمة بنفسه، فلا يمكن تحويلها.",
-    "Send unknown .php addresses to index.php. See the installation guide.": "أرسل عناوين .php غير المعروفة إلى index.php. راجع دليل التثبيت."
+    "Send unknown .php addresses to index.php. See the installation guide.": "أرسل عناوين .php غير المعروفة إلى index.php. راجع دليل التثبيت.",
+    "Saved replies": "الردود المحفوظة",
+    "Answers you write once. Insert one into a ticket reply, then change it before you send.": "إجابات تكتبها مرة واحدة. أدرج واحدة في ردّ على تذكرة، ثم عدّلها قبل الإرسال.",
+    "No saved replies yet": "لا توجد ردود محفوظة بعد",
+    "Add the answers you send most often, such as how to point a domain to your nameservers.": "أضف الإجابات التي ترسلها كثيرًا، مثل طريقة توجيه النطاق إلى خوادم الأسماء لديك.",
+    "Text": "النص",
+    "New saved reply": "ردّ محفوظ جديد",
+    "For example Nameservers": "مثلًا خوادم الأسماء",
+    "These are filled in for the ticket when you insert the reply.": "تُملأ هذه تلقائيًا للتذكرة عند إدراج الرد.",
+    "Insert a saved reply": "إدراج ردّ محفوظ",
+    "Edit saved replies": "تعديل الردود المحفوظة",
+    "Saved reply added.": "تمت إضافة الرد المحفوظ.",
+    "Saved reply saved.": "تم حفظ الرد المحفوظ.",
+    "Saved reply deleted.": "تم حذف الرد المحفوظ."
 }

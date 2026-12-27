@@ -5381,5 +5381,18 @@
     "Old WHMCS addresses reach Nuvabill": "Eski WHMCS adresleri Nuvabill'e ulaşıyor",
     "Old WHMCS addresses are not forwarded, so there is nothing to check.": "Eski WHMCS adresleri yönlendirilmiyor, bu yüzden kontrol edilecek bir şey yok.",
     "Your web server answers old .php addresses itself, so they cannot be forwarded.": "Web sunucunuz eski .php adreslerini kendisi yanıtlıyor, bu yüzden yönlendirilemiyorlar.",
-    "Send unknown .php addresses to index.php. See the installation guide.": "Bilinmeyen .php adreslerini index.php'ye gönderin. Kurulum kılavuzuna bakın."
+    "Send unknown .php addresses to index.php. See the installation guide.": "Bilinmeyen .php adreslerini index.php'ye gönderin. Kurulum kılavuzuna bakın.",
+    "Saved replies": "Kayıtlı yanıtlar",
+    "Answers you write once. Insert one into a ticket reply, then change it before you send.": "Bir kez yazdığınız yanıtlar. Birini talep yanıtına ekleyin, göndermeden önce düzenleyin.",
+    "No saved replies yet": "Henüz kayıtlı yanıt yok",
+    "Add the answers you send most often, such as how to point a domain to your nameservers.": "En sık gönderdiğiniz yanıtları ekleyin, örneğin bir alan adının ad sunucularınıza nasıl yönlendirileceği.",
+    "Text": "Metin",
+    "New saved reply": "Yeni kayıtlı yanıt",
+    "For example Nameservers": "Örneğin Ad sunucuları",
+    "These are filled in for the ticket when you insert the reply.": "Yanıtı eklediğinizde bunlar talebe göre doldurulur.",
+    "Insert a saved reply": "Kayıtlı yanıt ekle",
+    "Edit saved replies": "Kayıtlı yanıtları düzenle",
+    "Saved reply added.": "Kayıtlı yanıt eklendi.",
+    "Saved reply saved.": "Kayıtlı yanıt kaydedildi.",
+    "Saved reply deleted.": "Kayıtlı yanıt silindi."
 }

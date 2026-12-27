@@ -3,6 +3,7 @@
 <nav class="filters" aria-label="{{ __('Support sections') }}">
     @if ($staff->hasPermission('support.manage'))
         <a class="chip" href="{{ route('admin.tickets.index') }}" @if (request()->routeIs('admin.tickets.*')) aria-current="true" @endif>{{ __('Tickets') }}</a>
+        <a class="chip" href="{{ route('admin.saved-replies.index') }}" @if (request()->routeIs('admin.saved-replies.*')) aria-current="true" @endif>{{ __('Saved replies') }}</a>
     @endif
     @if ($staff->hasPermission('content.manage'))
         <a class="chip" href="{{ route('admin.kb.index') }}" @if (request()->routeIs('admin.kb.*')) aria-current="true" @endif>{{ __('Knowledge base') }}</a>
