@@ -6,6 +6,7 @@ use App\Extensions\Servers\Module;
 use App\Extensions\Servers\ModuleResult;
 use App\Models\Server;
 use App\Models\Service;
+use App\Support\Locales;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
@@ -161,7 +162,7 @@ class PleskModule extends Module
         $server = $service->server;
 
         if ($server === null || blank($service->username)) {
-            return null;
+            return $this->loginFailed($service, $server === null ? 'no server is assigned.' : 'the service has no username.');
         }
 
         $packet = new SimpleXMLElement('<packet/>');
@@ -174,16 +175,24 @@ class PleskModule extends Module
         try {
             $response = $this->request($server, 20)
                 ->withBody((string) $packet->asXML(), 'text/xml')
-                ->post($this->baseUrl($server).'/enterprise/control/agent.php');
-        } catch (ConnectionException|RuntimeException) {
-            return null;
+                ->post(Locales::inEnglish(fn (): string => $this->baseUrl($server)).'/enterprise/control/agent.php');
+        } catch (ConnectionException|RuntimeException $exception) {
+            return $this->loginFailed($service, $exception->getMessage());
         }
 
-        $xml = @simplexml_load_string($response->body());
+        $xml = @simplexml_load_string($response->body()) ?: null;
         $result = $xml?->server?->create_session?->result;
 
         if ($result === null || (string) $result->status !== 'ok' || (string) $result->id === '') {
-            return null;
+            // A refused request has its error in <system>, a refused session in <result>.
+            $error = trim((string) $result?->errtext) ?: trim((string) $xml?->system?->errtext);
+
+            return $this->loginFailed($service, match (true) {
+                $error !== '' => $error,
+                $response->status() === 401, $response->status() === 403 => 'Plesk rejected the API key or password.',
+                $response->successful() => 'Plesk did not return a session.',
+                default => "Plesk returned HTTP {$response->status()}.",
+            });
         }
 
         return $this->baseUrl($server).'/enterprise/rsession_init.php?PLESKSESSID='.rawurlencode((string) $result->id);
