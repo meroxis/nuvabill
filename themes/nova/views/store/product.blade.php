@@ -6,17 +6,29 @@
     @php
         $features = collect(\App\Seo\SeoText::featureLines($product->description));
         $selectedCycle = old('billing_cycle', $prices->first()?->billing_cycle->value);
+        $canOrder = $inStock && $prices->isNotEmpty();
+        // The price of the first choice is in the page, so it shows at once and without JavaScript.
+        $quote = $canOrder && is_string($selectedCycle)
+            ? app(\App\Http\Controllers\Store\QuickOrderController::class)->firstQuote($product->id, $selectedCycle)
+            : null;
+        $order = [
+            'cycle' => $selectedCycle,
+            'quote' => $quote,
+            'url' => $canOrder ? route('store.api.quote', absolute: false) : null,
+            'text' => ['renews' => __('Renews at :amount')],
+        ];
     @endphp
 
     <div class="page-title">
         <div>
             <p class="eyebrow"><a href="{{ route('store.group', $group) }}"><bdi>{{ $group->name }}</bdi></a></p>
-            <h1 style="margin-top:.3rem"><bdi>{{ $product->name }}</bdi></h1>
+            <h1 style="margin-top:.3rem"><bdi>{{ $product->name }}</bdi>@if ($product->is_recommended) <x-pill tone="accent" style="vertical-align:middle">{{ __('Recommended') }}</x-pill>@endif</h1>
         </div>
     </div>
 
-    <div class="two-col">
-        <form method="POST" action="{{ route('cart.store') }}" class="card" style="display:grid;gap:1.2rem" x-data="{ cycle: @js($selectedCycle) }">
+    <div class="two-col" x-data="orderQuote(@js($order))">
+        <form method="POST" action="{{ route('cart.store') }}" id="order-form" class="card" style="display:grid;gap:1.2rem"
+              x-ref="form" x-on:input="changed()" x-on:change="changed()" x-on:resource-change="changed()">
             @csrf
             <input type="hidden" name="product_id" value="{{ $product->id }}">
 
@@ -67,22 +79,54 @@
             @endif
 
             @error('product_id')<div class="flash" data-tone="crit">{{ $message }}</div>@enderror
-
-            <button class="btn btn-primary" type="submit" @disabled(! $inStock || $prices->isEmpty())><x-icon name="cart" />{{ __('Add to cart') }}</button>
         </form>
 
-        <aside class="card" style="display:grid;gap:.8rem">
-            <h2 style="font-size:1.05rem">{{ __('What you get') }}</h2>
-            @if ($features->isNotEmpty())
-                <ul class="features">
-                    @foreach ($features as $feature)
-                        <li><bdi>{{ $feature }}</bdi></li>
+        <div class="order-side">
+            <section class="card summary" aria-label="{{ __('Order summary') }}">
+                <h2 style="font-size:1.05rem">{{ __('Order summary') }}</h2>
+                @if ($canOrder)
+                    @foreach ($quote['lines'] ?? [] as $line)
+                        <div class="summary-row" x-show="false"><span>{{ $line['title'] }}<br><span class="muted summary-note">{{ $line['summary'] }}</span></span><span class="num">{{ $line['amount'] }}</span></div>
                     @endforeach
-                </ul>
-            @else
-                <p class="muted" style="margin:0">{{ $product->type->label() }}</p>
-            @endif
-            <p class="muted" style="margin:0;font-size:.85rem">{{ __('Set up automatically after payment. Cancel any time.') }}</p>
-        </aside>
+                    <template x-for="(line, index) in (quote ? quote.lines : [])" :key="index">
+                        <div class="summary-row">
+                            <span><bdi x-text="line.title"></bdi><br><span class="muted summary-note" x-text="line.summary"></span><template x-for="extra in extrasOf(line)" :key="extra"><span class="muted summary-note summary-extra">+ <bdi x-text="extra"></bdi></span></template></span>
+                            <span class="num" x-text="line.amount"></span>
+                        </div>
+                    </template>
+                    <div class="summary-row" x-show="quote && quote.tax" @if (! ($quote['tax'] ?? null)) x-cloak @endif>
+                        <span x-text="quote?.tax?.label">{{ $quote['tax']['label'] ?? '' }}</span><span class="num" x-text="quote?.tax?.amount">{{ $quote['tax']['amount'] ?? '' }}</span>
+                    </div>
+                    <div class="summary-row total" aria-live="polite" x-bind:data-loading="loading">
+                        <span>{{ __('Total due today') }}</span><span class="num" x-text="total()">{{ $quote['total_label'] ?? '—' }}</span>
+                    </div>
+                    <p class="muted summary-note" style="margin:0" x-show="quote && quote.renewal" x-text="renewsText()" @if (! ($quote['renewal'] ?? null)) x-cloak @endif>{{ __('Renews at :amount', ['amount' => $quote['renewal'] ?? '']) }}</p>
+                    <p class="error" style="margin:0" role="alert" x-show="problem" x-text="problem" x-cloak></p>
+                @endif
+                <button class="btn btn-primary btn-block" type="submit" form="order-form" @disabled(! $canOrder)><x-icon name="cart" />{{ __('Add to cart') }}</button>
+            </section>
+
+            <aside class="card" style="display:grid;gap:.8rem">
+                <h2 style="font-size:1.05rem">{{ __('What you get') }}</h2>
+                @if ($features->isNotEmpty())
+                    <ul class="features">
+                        @foreach ($features as $feature)
+                            <li><bdi>{{ $feature }}</bdi></li>
+                        @endforeach
+                    </ul>
+                @else
+                    <p class="muted" style="margin:0">{{ $product->type->label() }}</p>
+                @endif
+                <p class="muted" style="margin:0;font-size:.85rem">{{ __('Set up automatically after payment. Cancel any time.') }}</p>
+            </aside>
+        </div>
+
+        @if ($canOrder)
+            {{-- On phones the summary is under the form, so the total stays in view here. --}}
+            <div class="order-bar">
+                <span><small>{{ __('Total due today') }}</small><b class="num" x-text="total()">{{ $quote['total_label'] ?? '—' }}</b></span>
+                <button class="btn btn-primary" type="submit" form="order-form"><x-icon name="cart" />{{ __('Add to cart') }}</button>
+            </div>
+        @endif
     </div>
 @endsection

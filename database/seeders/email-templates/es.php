@@ -113,6 +113,17 @@ Los servicios con facturas sin pagar se suspenden a los pocos días. Si ya has p
 
 {{ company.name }}
 MD],
+    'invoice.late_fee' => ['Recargo por demora en la factura {{ invoice.number }}', <<<'MD'
+Hola, {{ client.first_name }}:
+
+La factura **{{ invoice.number }}** vencía el {{ invoice.due_date }} y sigue sin pagar, así que se ha añadido un recargo por demora de **{{ late_fee }}**. El importe a pagar es ahora de **{{ invoice.balance }}**.
+
+[Pagar ahora]({{ invoice.url }})
+
+Los servicios con facturas sin pagar se suspenden a los pocos días. Si ya has pagado, ignora este correo.
+
+{{ company.name }}
+MD],
     'service.welcome' => ['Tu {{ service.product }} está listo', <<<'MD'
 Hola, {{ client.first_name }}:
 

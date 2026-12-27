@@ -274,6 +274,39 @@ class PaymentRecorder
     }
 
     /**
+     * Mark an unpaid invoice as paid when its total went down to what was paid already, for example
+     * because staff took a late fee off. Anything paid beyond the new total goes into the wallet.
+     */
+    public function settleCovered(Invoice $invoice): void
+    {
+        $becamePaid = DB::transaction(function () use ($invoice): bool {
+            $locked = Invoice::query()->lockForUpdate()->findOrFail($invoice->id);
+
+            if ($locked->status !== InvoiceStatus::Unpaid || $locked->amount_paid < $locked->total) {
+                return false;
+            }
+
+            $locked->status = InvoiceStatus::Paid;
+            $locked->paid_at = now();
+
+            if ($locked->amount_paid > $locked->total) {
+                $this->creditSurplus($locked, $locked->amount_paid - $locked->total);
+            }
+
+            $locked->save();
+
+            return true;
+        });
+
+        $invoice->refresh();
+
+        if ($becamePaid) {
+            $this->paidHandler->handle($invoice);
+            InvoicePaid::dispatch($invoice);
+        }
+    }
+
+    /**
      * Mark a zero-total invoice (for example a free product) as paid without a transaction.
      */
     public function settleFreeInvoice(Invoice $invoice): void

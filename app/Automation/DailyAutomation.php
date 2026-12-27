@@ -5,6 +5,7 @@ namespace App\Automation;
 use App\Billing\Affiliates;
 use App\Billing\AutoPay;
 use App\Billing\InvoicePaidHandler;
+use App\Billing\LateFees;
 use App\Billing\OrderCanceller;
 use App\Billing\PlanChanges;
 use App\Billing\RenewalGenerator;
@@ -60,7 +61,7 @@ class DailyAutomation
      * Run everything once. Returns null when another run is busy: it does the work, so nothing is
      * done twice. Each step is also safe on its own when repeated (see the steps below).
      *
-     * @return array{invoices: int, charged: int, charge_failed: int, reminders: int, suspended: int, terminated: int, failed: int, domains_expired: int, commissions: int, orders_cancelled: int}|null
+     * @return array{invoices: int, charged: int, charge_failed: int, late_fees: int, reminders: int, suspended: int, terminated: int, failed: int, domains_expired: int, commissions: int, orders_cancelled: int}|null
      */
     public function run(?CarbonInterface $today = null): ?array
     {
@@ -78,7 +79,7 @@ class DailyAutomation
     }
 
     /**
-     * @return array{invoices: int, charged: int, charge_failed: int, reminders: int, suspended: int, terminated: int, failed: int, domains_expired: int, commissions: int, orders_cancelled: int}
+     * @return array{invoices: int, charged: int, charge_failed: int, late_fees: int, reminders: int, suspended: int, terminated: int, failed: int, domains_expired: int, commissions: int, orders_cancelled: int}
      */
     private function runSteps(CarbonImmutable $today): array
     {
@@ -104,12 +105,20 @@ class DailyAutomation
         $autoPay = $this->autoPay->run($today);
         // New orders nobody paid for give back their stock and server room, after their card had its chance.
         $ordersCancelled = app(OrderCanceller::class)->cancelUnpaid($today);
+        // Before the reminders, so they ask for the amount with the fee.
+        $lateFees = ['added' => 0, 'emailed' => []];
+        $this->safely(function () use ($today, &$lateFees): bool {
+            $lateFees = app(LateFees::class)->run($today);
+
+            return true;
+        });
 
         $summary = [
             'invoices' => $invoices,
             'charged' => $autoPay['charged'],
             'charge_failed' => $autoPay['failed'],
-            'reminders' => $this->sendReminders($today),
+            'late_fees' => $lateFees['added'],
+            'reminders' => $this->sendReminders($today, $lateFees['emailed']),
             'suspended' => 0,
             'terminated' => 0,
             'failed' => 0,
@@ -270,7 +279,11 @@ class DailyAutomation
             });
     }
 
-    private function sendReminders(CarbonImmutable $today): int
+    /**
+     * @param  list<int>  $alreadyWritten  Invoices whose late fee email went out on this run. It says
+     *                                     what a reminder says, so it counts as the reminder due today.
+     */
+    private function sendReminders(CarbonImmutable $today, array $alreadyWritten = []): int
     {
         $days = collect((array) setting('automation.reminder_days'))
             ->map(fn (mixed $day): int => (int) $day)
@@ -292,7 +305,7 @@ class DailyAutomation
             ->whereColumn('amount_paid', '<', 'total')
             // While a saved card is still to be tried again, the failed-payment email already told the client.
             ->where(fn (Builder $query) => $query->whereNull('autopay_retry_at')->orWhere('autopay_retry_at', '<=', now()))
-            ->each(function (Invoice $invoice) use ($today, $days, &$sent): void {
+            ->each(function (Invoice $invoice) use ($today, $days, $alreadyWritten, &$sent): void {
                 $daysOverdue = (int) $invoice->due_at->diffInDays($today);
                 $stepsReached = $days->filter(fn (int $day): bool => $day <= $daysOverdue)->count();
 
@@ -306,7 +319,7 @@ class DailyAutomation
                     ->where('reminder_count', '<', $stepsReached)
                     ->update(['reminder_count' => $stepsReached, 'last_reminder_at' => now()]);
 
-                if ($claimed !== 1) {
+                if ($claimed !== 1 || in_array($invoice->id, $alreadyWritten, true)) {
                     return;
                 }
 

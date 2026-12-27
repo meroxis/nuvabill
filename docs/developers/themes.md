@@ -299,6 +299,8 @@ An order form can replace **any** `theme::` view. The store views that Nuvabill 
 | `theme::cart` | `views/cart.blade.php` | Cart | |
 | `theme::checkout` | `views/checkout.blade.php` | Checkout | |
 
+Staff can mark a plan as recommended. Show it where you list plans: `$product->is_recommended` is true for such a plan, and Nova prints a “Recommended” badge.
+
 Swift replaces `store/index`, `store/group` and `store/product`, and adds its own partial `store/swift.blade.php`, which the three pages include. Views your order form does not have come from the active theme, then Nova.
 
 Your store views should extend `theme::layouts.app`, so the order form fits inside any theme:

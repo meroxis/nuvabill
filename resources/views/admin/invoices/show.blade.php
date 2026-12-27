@@ -40,6 +40,13 @@
                                     @if ($item->service && $admin->hasPermission('services.manage'))
                                         <a href="{{ route('admin.services.show', $item->service) }}" class="faint" style="font-size:.8rem">· {{ __('service #:id', ['id' => $item->service_id]) }}</a>
                                     @endif
+                                    @if ($item->type === \App\Automations\Steps\AddFee::ITEM_TYPE && $canManage && $status === \App\Enums\InvoiceStatus::Unpaid)
+                                        <form method="POST" action="{{ route('admin.invoices.late-fee.destroy', $invoice) }}" data-confirm="{{ __('Remove the late fee from this invoice?') }}" style="display:inline">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button class="btn btn-sm btn-ghost" type="submit">{{ __('Remove') }}</button>
+                                        </form>
+                                    @endif
                                 </td>
                                 <td class="end num">{{ money($item->amount, $invoice->currency) }}</td>
                             </tr>

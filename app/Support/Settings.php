@@ -49,6 +49,12 @@ class Settings
         'billing.autopay_retry_days' => [3, 7],
         'billing.autopay_offer_save' => true,
         'billing.autopay_card_notice' => true,
+        // Late fees (LateFees): off, percent or fixed. The amount is a percent, or money in the site's
+        // currency. Only invoices due on or after "from" get one; it is set when fees are turned on.
+        'billing.late_fee' => 'off',
+        'billing.late_fee_amount' => '5',
+        'billing.late_fee_days' => 7,
+        'billing.late_fee_from' => null,
 
         'currency.rates' => [],
 

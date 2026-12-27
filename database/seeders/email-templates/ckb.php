@@ -113,6 +113,17 @@ MD],
 
 {{ company.name }}
 MD],
+    'invoice.late_fee' => ['کرێی دواکەوتن بۆ پسوولەی {{ invoice.number }} زیادکرا', <<<'MD'
+سڵاو {{ client.first_name }}،
+
+کاتی دانی پسوولەی **{{ invoice.number }}** لە {{ invoice.due_date }} بوو و هێشتا نەدراوە، بۆیە کرێی دواکەوتنی **{{ late_fee }}** زیادکرا. ئێستا بڕی پێویست بۆ دان **{{ invoice.balance }}** ـە.
+
+[ئێستا بیدە]({{ invoice.url }})
+
+ئەو خزمەتگوزارییانەی پسوولەی نەدراویان هەیە دوای چەند ڕۆژێک ڕادەگیرێن. ئەگەر پێشتر پارەکەت داوە، گوێ بەم ئیمەیڵە مەدە.
+
+{{ company.name }}
+MD],
     'service.welcome' => ['{{ service.product }} ـەکەت ئامادەیە', <<<'MD'
 سڵاو {{ client.first_name }}،
 
