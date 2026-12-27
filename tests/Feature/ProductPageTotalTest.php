@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\Admin;
+use App\Models\Client;
 use App\Models\Coupon;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\TaxRule;
 use App\Models\TldPrice;
@@ -73,6 +75,25 @@ class ProductPageTotalTest extends TestCase
 
         $this->post(route('cart.store'), $order);
         $this->get(route('cart.show'))->assertSee('$8.00');
+    }
+
+    public function test_an_order_form_without_a_coupon_field_bills_the_price_it_showed(): void
+    {
+        $this->setSettings(['billing.currency' => 'USD', 'wallet.auto_apply' => false]);
+        Coupon::factory()->create(['code' => 'WELCOME20', 'value' => 20]);
+        $product = Product::factory()->priced(1000)->withoutDomain()->create();
+        $order = ['product_id' => $product->id, 'billing_cycle' => 'monthly'];
+        $this->actingAs(Client::factory()->create(['currency' => 'USD']), 'web');
+
+        $this->post(route('cart.coupon'), ['code' => 'welcome20'])->assertSessionHasNoErrors();
+        $this->postJson(route('store.api.quote'), $order)->assertJsonPath('total', 800);
+        $this->post(route('order.store'), $order)->assertSessionHasNoErrors();
+        $this->assertSame(800, Order::query()->sole()->invoice->total);
+
+        // A form with its own field, left empty: no coupon.
+        $this->post(route('cart.coupon'), ['code' => 'welcome20'])->assertSessionHasNoErrors();
+        $this->post(route('order.store'), $order + ['coupon' => ''])->assertSessionHasNoErrors();
+        $this->assertSame(1000, Order::query()->latest('id')->first()->invoice->total);
     }
 
     public function test_a_sold_out_plan_shows_no_total(): void
