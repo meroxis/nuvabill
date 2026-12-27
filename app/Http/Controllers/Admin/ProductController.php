@@ -22,6 +22,7 @@ use App\Seo\SeoText;
 use App\Seo\SeoTranslations;
 use App\Seo\SiteAddress;
 use App\Support\Activity;
+use App\Support\ContentLanguages;
 use App\Support\Money;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -65,6 +66,7 @@ class ProductController extends Controller
             $product = Product::create($this->attributes($request));
             $this->syncPrices($product, $request->input('prices', []));
             SeoTranslations::save($product, (array) $request->validated('seo_translations', []));
+            ContentLanguages::save($product, (array) $request->validated('content_translations', []));
 
             return $product;
         });
@@ -85,6 +87,7 @@ class ProductController extends Controller
             $product->update($this->attributes($request));
             $this->syncPrices($product, $request->input('prices', []));
             SeoTranslations::save($product, (array) $request->validated('seo_translations', []));
+            ContentLanguages::save($product, (array) $request->validated('content_translations', []));
         });
 
         Activity::log('product.updated', "Product {$product->name} updated", $product);
@@ -152,7 +155,7 @@ class ProductController extends Controller
      */
     private function attributes(ProductRequest $request): array
     {
-        $data = $request->safe()->except('prices', 'panel_sections', 'seo_translations');
+        $data = $request->safe()->except('prices', 'panel_sections', 'seo_translations', 'content_translations');
         $data['module_config'] = $data['server_module'] ? array_filter($data['module_config'] ?? [], fn ($value) => $value !== null) : null;
         $saved = $request->route('product');
 

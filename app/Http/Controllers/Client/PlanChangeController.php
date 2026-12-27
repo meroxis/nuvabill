@@ -9,6 +9,7 @@ use App\Models\PlanChange;
 use App\Models\Product;
 use App\Models\Service;
 use App\Models\ServiceResourceOption;
+use App\Support\ContentLanguages;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -31,10 +32,13 @@ class PlanChangeController extends Controller
             'quote' => $changes->quote($service, $product),
         ]) : collect();
 
+        $pending = $changes->pendingFor($service);
+        ContentLanguages::show([$service->product, $pending?->toProduct, ...$options->pluck('product')]);
+
         return view('theme::client.services.change-plan', [
             'service' => $service,
             'blocked' => $blocked,
-            'pending' => $changes->pendingFor($service),
+            'pending' => $pending,
             'options' => $options,
             'modeFor' => fn (int $difference): string => $changes->modeFor($difference, $service),
             // The extras move with the service; the page says so.
@@ -58,11 +62,11 @@ class PlanChangeController extends Controller
 
         return match (true) {
             $change->status === PlanChange::STATUS_APPLIED => redirect()->route('client.services.show', $service)
-                ->with('status', __('Your plan is now :plan.', ['plan' => $product->name])),
+                ->with('status', __('Your plan is now :plan.', ['plan' => $product->localized('title')])),
             $change->mode === PlanChange::MODE_RENEWAL => redirect()->route('client.services.show', $service)
-                ->with('status', __('Your plan changes to :plan on :date.', ['plan' => $product->name, 'date' => $change->apply_on->translatedFormat('d M Y')])),
+                ->with('status', __('Your plan changes to :plan on :date.', ['plan' => $product->localized('title'), 'date' => $change->apply_on->translatedFormat('d M Y')])),
             $change->invoice !== null => redirect()->route('client.invoices.show', $change->invoice)
-                ->with('status', __('Pay this invoice and your plan changes to :plan straight away.', ['plan' => $product->name])),
+                ->with('status', __('Pay this invoice and your plan changes to :plan straight away.', ['plan' => $product->localized('title')])),
             default => redirect()->route('client.services.show', $service),
         };
     }

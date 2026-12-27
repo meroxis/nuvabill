@@ -61,6 +61,10 @@
                 <div class="summary-row"><span>{{ $tax['inclusive'] ? __(':tax included', ['tax' => $tax['label']]) : $tax['label'] }}</span><span class="num">{{ money($tax['tax'], $currency) }}</span></div>
             @endif
             <div class="summary-row total"><span>{{ __('Total due today') }}</span><span class="num">{{ money($total, $currency) }}</span></div>
+            @if ($walletPays > 0)
+                <div class="summary-row"><span>{{ __('Paid from your wallet') }}</span><span class="num">-{{ money($walletPays, $currency) }}</span></div>
+                <div class="summary-row"><b>{{ __('Left to pay') }}</b><b class="num">{{ money($total - $walletPays, $currency) }}</b></div>
+            @endif
             @foreach ($renewals ?? [] as $renewal)
                 <p class="muted summary-note" style="margin:0"><bdi>{{ $renewal }}</bdi></p>
             @endforeach

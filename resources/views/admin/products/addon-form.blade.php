@@ -25,6 +25,7 @@
                 <x-input name="sort_order" type="number" min="0" :label="__('Order in the list')" :value="$addon->sort_order ?? 0" />
             </div>
             <x-textarea name="description" :label="__('Short description')" :value="$addon->description" rows="2" />
+            <x-content-languages :model="$addon" :body-limit="500" />
             <div style="display:flex;gap:24px;flex-wrap:wrap">
                 <x-checkbox name="is_visible" :label="__('Offer it in the store')" :checked="(bool) $addon->is_visible" />
                 <x-checkbox name="is_popular" :label="__('Mark as popular')" :checked="(bool) $addon->is_popular" />

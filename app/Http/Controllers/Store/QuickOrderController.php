@@ -14,6 +14,7 @@ use App\Billing\ResourceOptions;
 use App\Billing\ResourceSoldOut;
 use App\Billing\SoldOut;
 use App\Billing\Taxes;
+use App\Billing\Wallet;
 use App\Domains\AvailabilityChecker;
 use App\Domains\DomainName;
 use App\Domains\DomainSearch;
@@ -124,6 +125,7 @@ class QuickOrderController extends Controller
         $tax = app(Taxes::class)->forCart($lines, $client, $country, $state);
         $renewals = app(CartRenewals::class);
         $total = $tax['total'];
+        $fromWallet = app(Wallet::class)->paysOnOrder($client, $total, $currency);
         $productLine = $lines->first(fn (CartLine $line): bool => ! $line->isDomain());
         $monthly = $product->priceFor($currency, BillingCycle::Monthly);
         $coupon = $cart->coupon($currency, $client);
@@ -145,6 +147,8 @@ class QuickOrderController extends Controller
             'tax' => $tax['label'] !== null ? ['label' => $tax['inclusive'] ? __(':tax included', ['tax' => $tax['label']]) : $tax['label'], 'amount' => money($tax['tax'], $currency)] : null,
             'total' => $total,
             'total_label' => money($total, $currency),
+            // What the client's wallet pays by itself, and what is left to pay.
+            'wallet' => $fromWallet > 0 ? ['amount' => money($fromWallet, $currency), 'left' => money($total - $fromWallet, $currency)] : null,
             'saving' => $saving > 0 ? money($saving, $currency) : null,
             'saved_label' => $saving + $discount > 0 ? money($saving + $discount, $currency) : null,
             'renewal' => $productLine && $cycle->isRecurring()
@@ -211,14 +215,15 @@ class QuickOrderController extends Controller
         $cart->clear();
 
         $invoice = $order->invoice;
+        $wallet = app(Wallet::class);
 
         if ($invoice->isPayable() && filled($data['gateway'] ?? null) && ! Demo::isEnabled()) {
-            return $payments->start($invoice, (string) $data['gateway'])->with('status', __('Thank you! Order #:number is placed.', ['number' => $order->number]));
+            return $payments->start($invoice, (string) $data['gateway'])->with('status', $wallet->orderMessage(__('Thank you! Order #:number is placed.', ['number' => $order->number]), $invoice));
         }
 
         return $invoice->isPayable()
-            ? redirect()->route('client.invoices.show', $invoice)->with('status', __('Thank you! Order #:number is placed. Pay the invoice below to start your service.', ['number' => $order->number]))
-            : redirect()->route('client.dashboard')->with('status', __('Thank you! Order #:number is placed.', ['number' => $order->number]));
+            ? redirect()->route('client.invoices.show', $invoice)->with('status', $wallet->orderMessage(__('Thank you! Order #:number is placed. Pay the invoice below to start your service.', ['number' => $order->number]), $invoice))
+            : redirect()->route('client.dashboard')->with('status', $wallet->orderMessage(__('Thank you! Order #:number is placed.', ['number' => $order->number]), $invoice));
     }
 
     /**

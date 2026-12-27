@@ -11,6 +11,7 @@ use App\Models\Machine;
 use App\Models\Product;
 use App\Models\Service;
 use App\Seo\SeoTranslations;
+use App\Support\ContentLanguages;
 use Illuminate\Contracts\Validation\Validator as ValidatorContract;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
@@ -73,6 +74,7 @@ class ProductRequest extends FormRequest
             'prices.*.price' => ['nullable', 'numeric', 'min:0', 'max:1000000'],
             'prices.*.setup_fee' => ['nullable', 'numeric', 'min:0', 'max:1000000'],
             ...SeoTranslations::rules(),
+            ...ContentLanguages::rules(5000),
         ];
     }
 
@@ -81,7 +83,7 @@ class ProductRequest extends FormRequest
      */
     public function attributes(): array
     {
-        return SeoTranslations::attributes();
+        return SeoTranslations::attributes() + ContentLanguages::attributes();
     }
 
     /**

@@ -40,6 +40,7 @@
                 <x-checkbox name="requires_domain" :label="__('Ask the client for a domain name')" :checked="$product->requires_domain" />
                 <x-checkbox name="taxable" :label="__('Charge tax on this product')" :help="__('Only when taxes are on in Settings → Taxes.')" :checked="$product->taxable ?? true" />
             </div>
+            <x-content-languages :model="$product" :body-limit="5000" :help="__('One feature per line shows as a list in the store.')" />
         </section>
 
         <section class="card" style="display:grid;gap:1rem">

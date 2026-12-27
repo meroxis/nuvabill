@@ -29,7 +29,7 @@ class GatewayController extends Controller
 
         return view('admin.settings.gateways.edit', [
             'manifest' => $manifest,
-            'fields' => $instance->settingsFields(),
+            'fields' => SettingsForm::withNameLanguages($instance->settingsFields()),
             'values' => $extensions->settings($gateway),
             'enabled' => $extensions->isEnabled($gateway),
             'webhookUrl' => route('webhooks.gateway', $gateway),
@@ -41,7 +41,7 @@ class GatewayController extends Controller
     public function update(Request $request, string $gateway, ExtensionManager $extensions): RedirectResponse
     {
         $manifest = $this->manifest($gateway, $extensions);
-        $fields = $extensions->gateway($gateway)->settingsFields();
+        $fields = SettingsForm::withNameLanguages($extensions->gateway($gateway)->settingsFields());
         $current = $extensions->settings($gateway);
         $enabled = $request->boolean('enabled');
 

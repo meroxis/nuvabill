@@ -9,6 +9,7 @@ use App\Billing\OrderPlacer;
 use App\Billing\ResourceSoldOut;
 use App\Billing\SoldOut;
 use App\Billing\Taxes;
+use App\Billing\Wallet;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -38,6 +39,7 @@ class CheckoutController extends Controller
             'lines' => $lines,
             'total' => $tax['total'],
             'tax' => $tax,
+            'walletPays' => app(Wallet::class)->paysOnOrder($client, $tax['total'], $currency),
             'renewals' => app(CartRenewals::class)->texts($lines, $currency, $client),
             'discount' => $lines->sum(fn ($line): int => $line->discount),
             'coupon' => $cart->coupon($currency, $client),
@@ -78,11 +80,12 @@ class CheckoutController extends Controller
         $cart->clear();
 
         $invoice = $order->invoice;
+        $wallet = app(Wallet::class);
 
         if ($invoice->isPayable()) {
-            return redirect()->route('client.invoices.show', $invoice)->with('status', __('Thank you! Order #:number is placed. Pay the invoice below to start your service.', ['number' => $order->number]));
+            return redirect()->route('client.invoices.show', $invoice)->with('status', $wallet->orderMessage(__('Thank you! Order #:number is placed. Pay the invoice below to start your service.', ['number' => $order->number]), $invoice));
         }
 
-        return redirect()->route('client.dashboard')->with('status', __('Thank you! Order #:number is placed.', ['number' => $order->number]));
+        return redirect()->route('client.dashboard')->with('status', $wallet->orderMessage(__('Thank you! Order #:number is placed.', ['number' => $order->number]), $invoice));
     }
 }

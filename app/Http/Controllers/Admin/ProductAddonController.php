@@ -10,9 +10,11 @@ use App\Models\Product;
 use App\Models\ProductAddon;
 use App\Models\ProductAddonPrice;
 use App\Support\Activity;
+use App\Support\ContentLanguages;
 use App\Support\Money;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -48,7 +50,8 @@ class ProductAddonController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $addon = DB::transaction(function () use ($request): ProductAddon {
-            $addon = ProductAddon::create($this->attributes($request));
+            $addon = ProductAddon::create(Arr::except($data = $this->attributes($request), 'content_translations'));
+            ContentLanguages::save($addon, $data['content_translations']);
             $this->syncPrices($addon, (array) $request->input('prices', []), $this->postsGrid($request));
 
             return $addon;
@@ -67,7 +70,8 @@ class ProductAddonController extends Controller
     public function update(Request $request, ProductAddon $productAddon): RedirectResponse
     {
         DB::transaction(function () use ($request, $productAddon): void {
-            $productAddon->update($this->attributes($request));
+            $productAddon->update(Arr::except($data = $this->attributes($request), 'content_translations'));
+            ContentLanguages::save($productAddon, $data['content_translations']);
             $this->syncPrices($productAddon, (array) $request->input('prices', []), $this->postsGrid($request));
         });
 
@@ -131,7 +135,8 @@ class ProductAddonController extends Controller
             'sort_order' => ['nullable', 'integer', 'between:0,9999'],
             ...$prices,
             'icon' => ['nullable', Rule::in(['shield', 'server', 'globe', 'lock', 'mail', 'zap', 'star', 'download', 'refresh'])],
-        ], [], ['prices.*.*.price' => __('price'), 'prices.*.*.setup_fee' => __('setup fee')]);
+            ...ContentLanguages::rules(500),
+        ], [], ContentLanguages::attributes() + ['prices.*.*.price' => __('price'), 'prices.*.*.setup_fee' => __('setup fee')]);
 
         $validator->after(function () use ($validator, $request, $grid): void {
             if ($grid) {
@@ -160,6 +165,7 @@ class ProductAddonController extends Controller
             'is_visible' => $request->boolean('is_visible'),
             'is_popular' => $request->boolean('is_popular'),
             'sort_order' => (int) ($data['sort_order'] ?? 0),
+            'content_translations' => (array) ($data['content_translations'] ?? []),
         ];
     }
 

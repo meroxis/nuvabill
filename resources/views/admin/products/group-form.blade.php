@@ -14,6 +14,7 @@
             <x-checkbox name="is_visible" :label="__('Show in the store')" :checked="$group->is_visible"
                 :help="config('nuvabill.marketplace.store') && $group->slug === \App\Marketplace\Store\ItemPublisher::PRODUCT_GROUP ? null : __('When off, the group and its products are not in the store and cannot be ordered.')" />
         </div>
+        <x-content-languages :model="$group" :body-limit="2000" />
         <div class="card-header" style="margin:0"><h2>{{ __('Search appearance') }}</h2></div>
         <x-search-appearance :title="$group->seo_title" :description="$group->seo_description" :default-title="$group->exists ? \App\Seo\SeoText::withPattern($group->name) : ''"
             :default-description="$group->exists ? \App\Seo\SeoText::limit(\App\Seo\SeoText::plain($group->description), \App\Seo\Seo::DESCRIPTION_LIMIT) : ''"

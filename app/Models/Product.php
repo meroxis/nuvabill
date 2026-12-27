@@ -6,6 +6,7 @@ use App\Enums\AutoSetup;
 use App\Enums\BillingCycle;
 use App\Enums\ProductType;
 use App\Enums\ServiceStatus;
+use App\Models\Concerns\Translatable;
 use App\Provisioning\Hardware\MachineInventory;
 use App\Seo\SeoTranslations;
 use App\Seo\Sitemap;
@@ -22,6 +23,10 @@ class Product extends Model
 {
     /** @use HasFactory<ProductFactory> */
     use HasFactory;
+
+    use Translatable;
+
+    public const TRANSLATED_FIELDS = ['title' => 'name', 'body' => 'description'];
 
     /**
      * Services in these states hold none of their product's stock.

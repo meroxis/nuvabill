@@ -8,6 +8,7 @@ use App\Enums\InvoiceStatus;
 use App\Http\Controllers\Controller;
 use App\Models\ResourceChange;
 use App\Models\Service;
+use App\Support\ContentLanguages;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -67,6 +68,8 @@ class ResourceChangeController extends Controller
                 return $slider;
             }, $sliders);
         }
+
+        ContentLanguages::show([$service->product]);
 
         return view('theme::client.services.resources', [
             'service' => $service,

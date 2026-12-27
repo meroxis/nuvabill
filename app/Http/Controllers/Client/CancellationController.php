@@ -7,6 +7,7 @@ use App\Enums\CancellationStatus;
 use App\Http\Controllers\Controller;
 use App\Models\CancellationRequest;
 use App\Models\Service;
+use App\Support\ContentLanguages;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -27,6 +28,8 @@ class CancellationController extends Controller
 
         $service->load('product');
         $last = CancellationRequest::query()->where('service_id', $service->id)->latest('id')->first();
+
+        ContentLanguages::show([$service->product]);
 
         return view('theme::client.services.cancel', [
             'service' => $service,

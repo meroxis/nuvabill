@@ -143,15 +143,15 @@ class OrderPlacer
                 foreach ($line->addons as $addon) {
                     $service->addons()->create([
                         'product_addon_id' => $addon['id'],
-                        'name' => $addon['name'],
+                        'name' => $addon['main_name'],
                         'recurring_amount' => $line->cycle->isRecurring() ? $addon['price'] : 0,
                         'status' => ServiceAddon::STATUS_ACTIVE,
                     ]);
 
-                    $items[] = LineItems::addonPeriod($service, $addon['name'], $today, $addon['price']);
+                    $items[] = LineItems::addonPeriod($service, $addon['main_name'], $today, $addon['price']);
 
                     if ($addon['setup_fee'] > 0) {
-                        $items[] = ['type' => InvoiceItem::TYPE_ADDON, 'description' => __('Setup fee').' - '.$addon['name'], 'amount' => $addon['setup_fee'], 'service_id' => $service->id];
+                        $items[] = ['type' => InvoiceItem::TYPE_ADDON, 'description' => __('Setup fee').' - '.$addon['main_name'], 'amount' => $addon['setup_fee'], 'service_id' => $service->id];
                     }
                 }
 
