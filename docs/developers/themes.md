@@ -415,6 +415,8 @@ Reply:
 - `saving` is what a longer billing cycle saves against monthly. `saved_label` adds the coupon discount. Both are `null` when there is nothing saved.
 - `renewal` is `null` for one-time and free cycles. It includes tax, as the renewal invoice will.
 - `renewals` has a ready text for each thing that renews, domains too, for example “Starter renews at $9.44 monthly, with tax”. The cart and checkout pages get the same list as `$renewals`.
+- `wallet` (0.8.0+) is `null`, or what the client's wallet pays by itself and what is left to pay, both ready texts: `{ "amount": "$5.00", "left": "$54.40" }`. The checkout page gets the amount as `$walletPays`, in minor units.
+- `App\Support\ContentLanguages::show($products)` (0.8.0+) puts product, group and add-on names in the page's language. The store pages already do this for the products they hand to a theme. Call it only for products your theme loads by itself, and check with `method_exists` if your theme also runs on older versions.
 - `coupon` is `null` when no coupon applies. `coupon_problem` is a text that says why the coupon did not apply, or `null`.
 - Too many coupon tries from one address drop the coupon and set `coupon_problem`. This stops people guessing codes.
 - `payment` lists the active payment gateways. `pays` is the converted amount when a gateway charges in another currency, otherwise `null`.

@@ -9,6 +9,7 @@ the [roadmap](ROADMAP.md).
 
 | Version | Released | Highlights |
 |---|---|---|
+| [0.8.0](https://github.com/meroxis/nuvabill/releases/tag/v0.8.0) | 27 Dec 2026 | Clients ask to cancel a service, tickets by email with files, late fees, a live order total, view as client, contacts, email confirmation, product and payment names in every language, saved replies |
 | [0.7.4](https://github.com/meroxis/nuvabill/releases/tag/v0.7.4) | 18 Nov 2026 | Search texts in every language, only translated languages offered to Google, a redirect manager with the old WHMCS addresses, fewer copies of the same store page |
 | [0.7.3](https://github.com/meroxis/nuvabill/releases/tag/v0.7.3) | 11 Nov 2026 | Security fixes for sign-ins, staff permissions, affiliates, refunds and disputes, coupons, the marketplace and the installer; every add-on in 12 languages; OpenSRS fixes |
 | [0.7.2](https://github.com/meroxis/nuvabill/releases/tag/v0.7.2) | 28 Oct 2026 | Security fixes: API keys after a password reset, typed secrets after form errors, refunds never sent twice, no server passwords over plain HTTP on the internet |
@@ -58,6 +59,91 @@ the [roadmap](ROADMAP.md).
 | [0.1.2](https://github.com/meroxis/nuvabill/releases/tag/v0.1.2) | 26 Sep 2026 | Faster demo resets |
 | [0.1.1](https://github.com/meroxis/nuvabill/releases/tag/v0.1.1) | 26 Sep 2026 | Demo mode and security headers |
 | [0.1.0](https://github.com/meroxis/nuvabill/releases/tag/v0.1.0) | 26 Sep 2026 | First release |
+
+## 0.8.0
+
+More for your clients and less work for you: clients can ask to cancel a service, tickets work by email and take files,
+the order page shows a live total, and overdue invoices can get a late fee.
+
+**Do this after the update**
+
+- **Cancellation requests are on.** Clients see **Cancel this service** on a service's page. A request stops the renewal
+  invoices, but only your staff end a service. Turn it off under **Settings → General → Billing**.
+- **New clients are asked to confirm their email address**, but can use everything meanwhile. Clients you already have
+  are never asked. Change it under **Settings → Security**.
+- **Late fees and tickets by email are off** until you set them up: **Settings → General → Automation** and
+  **Settings → Ticket email and files**.
+- **Files on tickets are on.** Include `storage/app/private/ticket-attachments` in your backups.
+- **Write your product and payment method names in your other languages** on each product, group, add-on and payment
+  method. Until then clients see the main name.
+- **cPanel:** press **Test connection** on each server. It now names the permissions your WHM token is missing.
+- **Themes with their own order pages:** if yours takes a coupon off the renewal price itself, update it. See
+  "For developers" below.
+
+**Not yet tried on a real service**
+
+These were tested with automatic tests and stand-ins only. Please report anything that looks wrong.
+
+- Card and PayPal payments were not tried again for this release.
+- Domain searches at the registries were not tried again for this release.
+- The new DirectAdmin login link, and the check of WHM token permissions.
+- The new Arabic, Kurdish and other translations were not read by a native speaker.
+
+**Ordering**
+
+- The product page of the default theme has an order summary: tax, the total due today and the renewal price, updated
+  while the client chooses. On phones the total stays at the bottom of the screen.
+- The cart and checkout also show what each plan and domain costs when it renews, with tax.
+- Mark a plan as **Recommended**, and the store shows a badge on it.
+- The checkout says how much the client's wallet pays and what is left to pay.
+- Names and descriptions of products, groups and add-ons, and payment method names, in every language. Invoices keep
+  the main name.
+- A coupon discount is shown once in the cart, and a coupon for every payment lowers the renewal price shown.
+
+**Clients**
+
+- Clients can ask to cancel a service, now or at the end of the paid period, say why, and take it back.
+- Up to 10 contacts per client, such as a bookkeeper, get copies of billing, service or support emails, with invoices
+  attached as PDF. They cannot sign in.
+- Emails come in the language a client signed up in.
+- Arabic and Kurdish names and addresses are readable on PDF invoices.
+- Clearer texts: bank details keep their lines, a paid order that is still being set up says so, and an unpaid new order
+  no longer says it renews today.
+
+**Tickets**
+
+- Clients and staff attach up to 5 files to a ticket or reply. Files are checked and kept private.
+- Clients open and answer tickets by email. Connect a support mailbox over IMAP; Microsoft 365 and Outlook.com do not
+  work. See the [guide](docs/ticket-email-and-files.md).
+- Saved replies: write an answer once under **Support → Saved replies** and insert it in any ticket.
+
+**Staff**
+
+- **View as client** opens the client area as the client sees it. Nothing can be changed. Only owners have it until you
+  give the permission to a role.
+- Late fees: a percent or a fixed amount, some days after the due date, one per invoice. Staff can remove a fee. Only
+  invoices due after you turn it on get one.
+- When a control panel login link fails, the activity log says why.
+
+**Fixes**
+
+- Pages no longer scroll sideways on phones: the client dashboard, and several admin pages.
+- An automation with an "Only go on if" step opens with its saved check.
+- DirectAdmin login links use the right address.
+- A VPS page opens much faster when the VPS panel does not answer.
+- Ticks in feature lists no longer turn into arrows in Arabic and Kurdish.
+
+**Languages**
+
+- Every new text is in all 12 languages.
+
+**For developers**
+
+- `CartLine::renewalAmount()` now takes off a coupon that counts for every payment, and sets `$discountRenews`. A theme
+  that does this itself must stop when that property exists.
+- New: `$product->is_recommended`, `renewals` and `wallet` in the quote reply, the `CancellationRequested` event,
+  `loginFailed()` for server modules, and a `warning` in `testConnection()` results.
+- `ContentLanguages::show()` puts names in the page's language. Call it when your theme loads products by itself.
 
 ## 0.7.4
 
