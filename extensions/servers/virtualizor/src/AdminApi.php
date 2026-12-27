@@ -83,11 +83,19 @@ final class AdminApi
      */
     public function callForPage(?Server $server, array $query): array
     {
+        $this->requireAnswering($server);
+
+        return $this->call($server, $query, timeout: 10, connectTimeout: 3);
+    }
+
+    /**
+     * Fail at once while the server is left alone (see leaveAlone()).
+     */
+    public function requireAnswering(?Server $server): void
+    {
         if ($server !== null && Cache::has(self::downKey($server))) {
             throw new RuntimeException(__('Could not connect to :host.', ['host' => $server->hostname]), self::UNREACHABLE);
         }
-
-        return $this->call($server, $query, timeout: 10, connectTimeout: 3);
     }
 
     /**
