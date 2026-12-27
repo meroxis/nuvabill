@@ -430,7 +430,7 @@
         top: 0.45em;
         width: 10px;
         height: 6px;
-        border-inline-start: 2px solid var(--nb-accent);
+        border-left: 2px solid var(--nb-accent);
         border-bottom: 2px solid var(--nb-accent);
         transform: rotate(-45deg);
     }
