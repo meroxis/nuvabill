@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Client;
 
 use App\Auth\ClientRegistrar;
+use App\Auth\EmailConfirmation;
 use App\Auth\Social\SocialLogin;
+use App\Auth\ViewAsClient;
 use App\Chat\LinkCodes;
 use App\Chat\Telegram;
 use App\Chat\WhatsApp;
@@ -71,6 +73,11 @@ class AccountController extends Controller
      */
     private function chatApps(Client $client): ?array
     {
+        // The link code in these QR codes connects a phone to the account, so staff never see it.
+        if (ViewAsClient::isActive()) {
+            return null;
+        }
+
         $telegram = app(Telegram::class);
         $whatsApp = app(WhatsApp::class);
         $links = ChatLink::query()->where('client_id', $client->id)->oldest('id')->get();
@@ -129,6 +136,11 @@ class AccountController extends Controller
         if ($emailChanged) {
             Activity::log('client.email_changed', "Client changed their email from {$oldEmail} to {$client->email}", $client);
             $this->tellOldAddress($mailer, $client, $oldEmail);
+
+            // The new address is not confirmed yet, so ask for that where the site asks new clients.
+            if (EmailConfirmation::mode() !== EmailConfirmation::OFF) {
+                app(EmailConfirmation::class)->send($client);
+            }
         }
 
         Activity::log('client.profile', 'Client updated their details', $client);

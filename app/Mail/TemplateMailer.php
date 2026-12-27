@@ -4,6 +4,7 @@ namespace App\Mail;
 
 use App\Chat\ChatNotifier;
 use App\Models\Client;
+use App\Models\ClientContact;
 use App\Models\EmailTemplate;
 use App\Models\Invoice;
 use App\Models\Service;
@@ -56,7 +57,27 @@ class TemplateMailer
         // The same news on Telegram or WhatsApp, for clients who linked them.
         rescue(fn () => app(ChatNotifier::class)->clientEmailed($key, $client, $context));
 
+        rescue(fn () => $this->copyToContacts($key, $client, $context));
+
         return $sent;
+    }
+
+    /**
+     * Send the same email to the client's extra contacts who chose this kind of email.
+     *
+     * @param  array<string, mixed>  $context
+     */
+    private function copyToContacts(string $key, Client $client, array $context): void
+    {
+        $group = ClientContact::groupOf($key);
+
+        if ($group === null) {
+            return;
+        }
+
+        foreach ($client->contacts()->where($group, true)->where('email', '!=', $client->email)->orderBy('id')->get() as $contact) {
+            $this->sendTo($key, $contact->email, $contact->name, $context + [self::LOCALE_KEY => Locales::forClient($client)]);
+        }
     }
 
     /**

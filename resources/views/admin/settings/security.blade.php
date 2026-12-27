@@ -32,6 +32,17 @@
                 </section>
 
                 <section class="card" style="display:grid;gap:1rem">
+                    <div>
+                        <h2 style="font-size:1.05rem">{{ __('Email confirmation') }}</h2>
+                        <p class="muted" style="margin:.3rem 0 0;font-size:.88rem">{{ __('New clients get an email with a link that confirms their address. Clients you already have are never asked.') }}</p>
+                    </div>
+                    <x-select name="client_email_confirmation" :label="__('New clients')" :value="setting('security.client_email_confirmation')"
+                        :options="['off' => __('Off'), 'remind' => __('Remind: they can use everything meanwhile'), 'required' => __('Required: until then they can only order and pay')]"
+                        :help="trans_choice(':count client has not confirmed yet.|:count clients have not confirmed yet.', $clientsToConfirm)" />
+                    <p class="faint" style="margin:0;font-size:.82rem">{{ __('Before you choose Required, send yourself a test email in Settings → General.') }}</p>
+                </section>
+
+                <section class="card" style="display:grid;gap:1rem">
                     <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
                         <div>
                             <h2 style="font-size:1.05rem">{{ __('CAPTCHA') }}</h2>

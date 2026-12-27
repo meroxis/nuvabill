@@ -35,6 +35,12 @@
                     </div>
                 @endif
             </div>
+            @if ($client->email_verified_at === null && \App\Auth\EmailConfirmation::mode() !== \App\Auth\EmailConfirmation::OFF)
+                <p class="muted" style="margin:0;font-size:.88rem">
+                    {{ __('Your email address is not confirmed yet.') }}
+                    <button class="btn btn-sm" type="submit" form="account-confirm-email">{{ __('Send a confirmation link') }}</button>
+                </p>
+            @endif
             <div class="form-actions"><button class="btn btn-primary" type="submit">{{ __('Save details') }}</button></div>
         </form>
 
@@ -286,6 +292,14 @@
                 </section>
             @endif
 
+            <section class="card" id="contacts" style="display:grid;gap:.8rem">
+                <div>
+                    <h2 style="font-size:1.05rem">{{ __('Contacts') }}</h2>
+                    <p class="muted" style="margin:.3rem 0 0;font-size:.88rem">{{ __('Send copies of invoices or ticket replies to other people, such as your bookkeeper.') }}</p>
+                </div>
+                <div><a class="btn btn-sm" href="{{ route('client.account.contacts.index') }}"><x-icon name="users" />{{ __('Manage contacts') }}</a></div>
+            </section>
+
             <section class="card" id="your-data" style="display:grid;gap:.8rem;scroll-margin-top:90px">
                 <div>
                     <h2 style="font-size:1.05rem">{{ __('Your data') }}</h2>
@@ -302,6 +316,7 @@
         </div>
     </div>
 
+    <form method="POST" action="{{ route('client.email.send') }}" id="account-confirm-email" hidden>@csrf</form>
     @unless ($client->has_password)
         {{-- "Email me a code" buttons send this form: clients without a password confirm account changes with that code. --}}
         <form method="POST" action="{{ route('client.account.email-code') }}" id="account-email-code" hidden>@csrf</form>

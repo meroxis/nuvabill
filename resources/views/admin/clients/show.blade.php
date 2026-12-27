@@ -14,6 +14,12 @@
             @endif
         </div>
         <div class="form-actions">
+            @if ($admin->hasPermission(\App\Auth\ViewAsClient::PERMISSION) && \App\Auth\ViewAsClient::possibleFor($client))
+                <form method="POST" action="{{ route('admin.clients.view-as', $client) }}">
+                    @csrf
+                    <button class="btn" type="submit"><x-icon name="eye" />{{ __('View as client') }}</button>
+                </form>
+            @endif
             @if ($admin->hasPermission('billing.manage'))
                 <a class="btn" href="{{ route('admin.invoices.create', ['client' => $client->id]) }}"><x-icon name="receipt" />{{ __('New invoice') }}</a>
             @endif
@@ -102,7 +108,22 @@
             <section class="card">
                 <div class="card-header"><h2>{{ __('Details') }}</h2></div>
                 <dl class="dl">
-                    <dt>{{ __('Email') }}</dt><dd>{{ $client->email }}</dd>
+                    <dt>{{ __('Email') }}</dt>
+                    <dd>
+                        {{ $client->email }}
+                        @if ($client->email_verified_at)
+                            <x-pill tone="good">{{ __('Confirmed') }}</x-pill>
+                        @elseif (\App\Auth\EmailConfirmation::isWaiting($client))
+                            <x-pill tone="warn">{{ __('Not confirmed yet') }}</x-pill>
+                            @if ($admin->hasPermission('clients.manage'))
+                                <form method="POST" action="{{ route('admin.clients.email-confirmation.destroy', $client) }}" style="margin-top:.4rem">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button class="btn btn-sm" type="submit">{{ __('Do not ask to confirm') }}</button>
+                                </form>
+                            @endif
+                        @endif
+                    </dd>
                     <dt>{{ __('Phone') }}</dt><dd>{{ $client->phone ?: '—' }}</dd>
                     <dt>{{ __('Address') }}</dt>
                     <dd>
@@ -117,6 +138,22 @@
                     <div class="flash" data-tone="warn" style="margin-top:1rem"><span class="message-body">{{ $client->notes }}</span></div>
                 @endif
             </section>
+
+            @unless ($client->isErased())
+                <section class="card">
+                    <div class="card-header">
+                        <h2>{{ __('Contacts') }}</h2>
+                        @if ($admin->hasPermission('clients.manage'))<a class="btn btn-sm" href="{{ route('admin.clients.contacts.index', $client) }}">{{ __('Manage') }}</a>@endif
+                    </div>
+                    <ul class="list-plain">
+                        @forelse ($client->contacts as $contact)
+                            <li class="feed-item"><span style="min-width:0;overflow-wrap:anywhere">{{ $contact->name }} <span class="faint">· {{ $contact->email }}</span></span><span class="faint">{{ implode(', ', $contact->getsLabels()) ?: __('No emails') }}</span></li>
+                        @empty
+                            <li class="muted">{{ __('No contacts yet.') }}</li>
+                        @endforelse
+                    </ul>
+                </section>
+            @endunless
 
             @if ($canBilling)
                 <section class="card" style="display:grid;gap:.8rem">

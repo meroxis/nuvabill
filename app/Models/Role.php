@@ -22,6 +22,7 @@ class Role extends Model
         'Clients' => [
             'clients.view' => 'View clients',
             'clients.manage' => 'Create and edit clients',
+            'clients.login' => 'View the client area as a client, invoices included',
             'affiliates.manage' => 'Manage affiliates and their commissions',
         ],
         'Billing' => [

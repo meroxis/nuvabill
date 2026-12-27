@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Client;
 
+use App\Auth\ViewAsClient;
 use App\Billing\PlanChanges;
 use App\Contracts\HasPanelSections;
 use App\Enums\InvoiceStatus;
@@ -45,6 +46,11 @@ class ServiceController extends Controller
         ]);
         $changes = app(PlanChanges::class);
         $panel = $provisioner->serverPanel($service, ClientContext::fromRequest($request, $service));
+
+        // Staff who view as this client do not get the control panel password this way.
+        if (ViewAsClient::isActive($request)) {
+            $service->setAttribute('password', null);
+        }
 
         return view('theme::client.services.show', [
             'service' => $service,

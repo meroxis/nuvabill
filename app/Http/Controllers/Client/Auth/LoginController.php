@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Client\Auth;
 
 use App\Auth\LegacyPassword;
 use App\Auth\Social\SocialLogin;
+use App\Auth\ViewAsClient;
 use App\Enums\ClientStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Client;
@@ -152,6 +153,13 @@ class LoginController extends Controller
 
     public function destroy(Request $request): RedirectResponse
     {
+        // Staff who view as this client go back to the admin area and stay signed in there.
+        if (ViewAsClient::isActive($request)) {
+            $viewed = ViewAsClient::stop($request);
+
+            return $viewed !== null ? redirect()->route('admin.clients.show', $viewed) : redirect()->route('admin.dashboard');
+        }
+
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

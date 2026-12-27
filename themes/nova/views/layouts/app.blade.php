@@ -44,6 +44,7 @@
                         <div class="account-dropdown" x-show="account" x-cloak>
                             <a href="{{ route('client.account.edit') }}"><x-icon name="user" />{{ __('Your details') }}</a>
                             <a href="{{ route('client.account.edit') }}#two-factor"><x-icon name="shield" />{{ __('Security') }}</a>
+                            <a href="{{ route('client.account.contacts.index') }}"><x-icon name="users" />{{ __('Contacts') }}</a>
                             @if (setting('wallet.enabled') || $client->credit > 0)
                                 <a href="{{ route('client.wallet') }}"><x-icon name="card" />{{ __('Wallet') }}</a>
                             @endif

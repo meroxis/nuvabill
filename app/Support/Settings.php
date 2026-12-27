@@ -174,6 +174,8 @@ class Settings
 
         'security.staff_two_factor' => 'optional',
         'security.client_two_factor' => 'optional',
+        // New clients confirm their email address: 'off', 'remind' or 'required' (App\Auth\EmailConfirmation).
+        'security.client_email_confirmation' => 'remind',
         'security.client_two_factor_methods' => ['totp', 'email'],
         'security.captcha_provider' => 'off',
         'security.captcha_site_key' => '',

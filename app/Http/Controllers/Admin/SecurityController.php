@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Auth\EmailConfirmation;
 use App\Http\Controllers\Controller;
 use App\Models\Admin;
 use App\Models\Client;
@@ -32,6 +33,7 @@ class SecurityController extends Controller
             },
             'hasCaptchaSecret' => (string) setting('security.captcha_secret') !== '',
             'staffWithoutTwoFactor' => Admin::query()->where('is_active', true)->whereNull('two_factor_confirmed_at')->count(),
+            'clientsToConfirm' => Client::query()->where('must_confirm_email', true)->whereNull('email_verified_at')->count(),
             'clientsWithTwoFactor' => Client::query()->whereNotNull('two_factor_confirmed_at')->count(),
         ]);
     }
@@ -43,6 +45,7 @@ class SecurityController extends Controller
             'client_two_factor' => ['required', Rule::in(['off', 'optional', 'required'])],
             'client_two_factor_methods' => ['array', 'required_unless:client_two_factor,off'],
             'client_two_factor_methods.*' => [Rule::in([Client::TWO_FACTOR_APP, Client::TWO_FACTOR_EMAIL])],
+            'client_email_confirmation' => ['sometimes', Rule::in([EmailConfirmation::OFF, EmailConfirmation::REMIND, EmailConfirmation::REQUIRED])],
             'captcha_provider' => ['required', Rule::in(['off', ...array_keys(Captcha::PROVIDERS)])],
             'captcha_site_key' => ['nullable', 'string', 'max:255', 'required_unless:captcha_provider,off'],
             'captcha_secret' => ['nullable', 'string', 'max:255'],
@@ -68,6 +71,7 @@ class SecurityController extends Controller
             'security.staff_two_factor' => $data['staff_two_factor'],
             'security.client_two_factor' => $data['client_two_factor'],
             'security.client_two_factor_methods' => array_values($data['client_two_factor_methods'] ?? []),
+            'security.client_email_confirmation' => $data['client_email_confirmation'] ?? EmailConfirmation::mode(),
             'security.captcha_provider' => $data['captcha_provider'],
             'security.captcha_site_key' => $siteKey,
             'security.captcha_secret' => $secret,

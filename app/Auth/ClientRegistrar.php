@@ -74,6 +74,7 @@ class ClientRegistrar
         Activity::log('client.registered', "{$client->name} created an account", $client, $client, $client);
         app(Affiliates::class)->recordReferral($client, request()->cookie(Affiliates::COOKIE));
         $this->mailer->send('client.welcome', $client, ['login_url' => route('client.login'), 'reset_url' => route('client.password.request')]);
+        app(EmailConfirmation::class)->begin($client);
         ClientRegistered::dispatch($client);
 
         return $client;

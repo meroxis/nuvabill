@@ -1,13 +1,27 @@
-{{-- Network issues on the signed-in client's servers and the newest announcement, for the client area dashboard. Themes add it with @includeIf('theme::partials.client-notices'). --}}
+{{-- A reminder to confirm the email address, network issues on the signed-in client's servers and the newest announcement, for the client area dashboard. Themes add it with @includeIf('theme::partials.client-notices'). --}}
 @php
     $noticeClient = auth('web')->user();
     $noticeIncidents = $noticeClient ? app(\App\Support\NetworkStatus::class)->forClient($noticeClient) : collect();
     $noticeNews = setting('announcements.enabled')
         ? \App\Models\Announcement::query()->public()->withTranslation()->where('published_at', '>=', now()->subDays(14))->newestFirst()->first()
         : null;
+    $noticeConfirm = $noticeClient !== null && \App\Auth\EmailConfirmation::isWaiting($noticeClient);
 @endphp
-@if ($noticeIncidents->isNotEmpty() || $noticeNews)
+@if ($noticeConfirm || $noticeIncidents->isNotEmpty() || $noticeNews)
     <div style="display:grid;gap:10px;margin-bottom:16px">
+        @if ($noticeConfirm)
+            <div class="client-notice" data-tone="warn" role="status">
+                <x-icon name="mail" />
+                <div>
+                    <strong>{{ __('Confirm your email address') }}</strong>
+                    <span style="overflow-wrap:anywhere">{{ __('We sent a link to :email. Open it to finish setting up your account.', ['email' => $noticeClient->email]) }}</span>
+                    <form method="POST" action="{{ route('client.email.send') }}" style="margin-top:.4rem">
+                        @csrf
+                        <button class="btn btn-sm" type="submit">{{ __('Send the link again') }}</button>
+                    </form>
+                </div>
+            </div>
+        @endif
         @foreach ($noticeIncidents as $incident)
             @php
                 $lastUpdate = $incident->updates->first();

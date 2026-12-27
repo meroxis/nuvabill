@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Client\Auth;
 
+use App\Auth\EmailConfirmation;
 use App\Auth\Social\Provider;
 use App\Auth\Social\SocialLogin;
 use App\Auth\Social\SocialUser;
@@ -220,6 +221,7 @@ class SocialLoginController extends Controller
         Activity::log('client.registered', "{$client->name} created an account with {$driver->name()}", $client, $client, $client);
         app(Affiliates::class)->recordReferral($client, request()->cookie(Affiliates::COOKIE));
         $mailer->send('client.welcome', $client, ['login_url' => route('client.login'), 'reset_url' => route('client.password.request')]);
+        app(EmailConfirmation::class)->begin($client);
         ClientRegistered::dispatch($client);
 
         return $client;
