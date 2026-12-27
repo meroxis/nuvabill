@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Billing\PlanChanges;
+use App\Billing\ServiceCancellations;
 use App\Enums\BillingCycle;
 use App\Enums\ServiceStatus;
 use App\Http\Controllers\Controller;
+use App\Models\CancellationRequest;
 use App\Models\PlanChange;
 use App\Models\Product;
 use App\Models\Server;
@@ -38,6 +40,7 @@ class ServiceController extends Controller
                 ->paginate(25)
                 ->withQueryString(),
             'status' => $status,
+            'cancellationsWaiting' => CancellationRequest::query()->needsStaff()->count(),
         ]);
     }
 
@@ -48,8 +51,13 @@ class ServiceController extends Controller
         $changes = app(PlanChanges::class);
         $blocked = $changes->blockedReason($service);
 
+        $cancellations = app(ServiceCancellations::class);
+        $cancellation = $cancellations->liveFor($service);
+
         return view('admin.services.show', [
             'service' => $service,
+            'cancellation' => $cancellation,
+            'cancellationInvoices' => $cancellation !== null ? $cancellations->unpaidInvoices($service) : null,
             'planChange' => [
                 'pending' => $changes->pendingFor($service),
                 'blocked' => $blocked,

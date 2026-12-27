@@ -86,6 +86,7 @@ class SettingsController extends Controller
             'payment_terms_days' => ['required', 'integer', 'between:0,90'],
             'plan_changes' => ['boolean'],
             'resource_changes' => ['boolean'],
+            'cancellations' => ['boolean'],
             'downgrade' => ['nullable', Rule::in(['credit', 'renewal'])],
             'panel_console' => ['boolean'],
             'panel_live_seconds' => ['nullable', 'integer', 'between:5,60'],
@@ -117,6 +118,7 @@ class SettingsController extends Controller
             'billing.plan_changes' => (bool) ($data['plan_changes'] ?? false),
             // The form always sends these; a request without them keeps the saved choice.
             'billing.resource_changes' => $request->has('resource_changes') ? $request->boolean('resource_changes') : (bool) setting('billing.resource_changes'),
+            'billing.cancellations' => $request->has('cancellations') ? $request->boolean('cancellations') : (bool) setting('billing.cancellations'),
             'billing.downgrade' => $data['downgrade'] ?? setting('billing.downgrade'),
             'services.panel_console' => $request->has('panel_console') ? $request->boolean('panel_console') : (bool) setting('services.panel_console'),
             'services.panel_live_seconds' => (int) ($data['panel_live_seconds'] ?? setting('services.panel_live_seconds')),

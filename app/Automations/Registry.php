@@ -497,6 +497,7 @@ class Registry
             new Trigger('service.activated', 'A service is set up', 'service', 'Services'),
             new Trigger('service.suspended', 'A service is suspended', 'service', 'Services', stillTrue: fn (Model $service): bool => $service instanceof Service && $service->status === ServiceStatus::Suspended),
             new Trigger('service.terminated', 'A service is terminated', 'service', 'Services'),
+            new Trigger('service.cancel_requested', 'A client asks to cancel a service', 'service', 'Services'),
             new Trigger('service.age', 'A service has been active for a while', 'service', 'Services', 'days after it was set up', ':count day after it was set up|:count days after it was set up',
                 fn (CarbonImmutable $today, int $days) => Service::query()->with('client')->where('status', ServiceStatus::Active)
                     ->whereDate('registration_date', '<=', $today->subDays($days))->whereDate('registration_date', '>=', $today->subDays($days + 7)),

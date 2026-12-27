@@ -69,6 +69,7 @@ class RenewalGenerator
         $discounted = [];
 
         $planChanges = app(PlanChanges::class);
+        $cancellations = app(ServiceCancellations::class);
 
         foreach ($this->dueServices($today) as $service) {
             // An upgrade still waiting for payment was priced for the period that ends now. It stops
@@ -100,8 +101,10 @@ class RenewalGenerator
                 continue;
             }
 
+            $due = $cancellations->renewalDueDate($service, $today->startOfDay());
+
             foreach ($this->serviceItems($service) as $item) {
-                $this->addToGroup($groups, $service->client, $service->currency, $service->next_due_date, $item);
+                $this->addToGroup($groups, $service->client, $service->currency, $due, $item);
 
                 if ($item['type'] === InvoiceItem::TYPE_DISCOUNT) {
                     $discounted[$service->id] = $service;
@@ -440,6 +443,8 @@ class RenewalGenerator
             ->whereNotIn('billing_cycle', [BillingCycle::OneTime, BillingCycle::Free])
             ->whereNotNull('next_due_date')
             ->whereDate('next_due_date', '<=', $today->addDays((int) setting('billing.renewal_days_before')))
+            // The client asked to cancel it: nothing more is billed while that request stands.
+            ->whereDoesntHave('cancellationRequests', fn (Builder $query) => $query->live())
             // A free plan still renews when it has a paid add-on or paid extras.
             ->where(fn (Builder $query) => $query
                 ->where('recurring_amount', '>', 0)

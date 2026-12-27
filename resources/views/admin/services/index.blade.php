@@ -4,6 +4,7 @@
             <h1>{{ __('Services') }}</h1>
             <p>{{ __('Every hosting account and product your clients own.') }}</p>
         </div>
+        <a class="btn" href="{{ route('admin.cancellations.index') }}">{{ __('Cancellation requests') }}@if ($cancellationsWaiting > 0) <span class="pill" data-tone="warn">{{ $cancellationsWaiting }}</span>@endif</a>
     </div>
 
     <div class="filters">

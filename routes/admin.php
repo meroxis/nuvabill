@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\Auth\TwoFactorChallengeController;
 use App\Http\Controllers\Admin\AutomationController;
 use App\Http\Controllers\Admin\AutoPayController;
 use App\Http\Controllers\Admin\BrandIconController;
+use App\Http\Controllers\Admin\CancellationController;
 use App\Http\Controllers\Admin\ChatSettingsController;
 use App\Http\Controllers\Admin\ClientController;
 use App\Http\Controllers\Admin\ClientPrivacyController;
@@ -166,6 +167,12 @@ Route::middleware(['auth:admin', 'auth.session', 'admin.can', 'admin.two-factor'
         Route::post('services/{service}/module/{action}', [ServiceController::class, 'module'])
             ->whereIn('action', ['create', 'suspend', 'unsuspend', 'terminate', 'change-package'])
             ->name('services.module');
+
+        // Clients' requests to cancel a service. Only these staff steps end one.
+        Route::get('cancellations', [CancellationController::class, 'index'])->name('cancellations.index');
+        Route::post('cancellations/{cancellation}/confirm', [CancellationController::class, 'confirm'])->name('cancellations.confirm');
+        Route::post('cancellations/{cancellation}/decline', [CancellationController::class, 'decline'])->name('cancellations.decline');
+        Route::post('cancellations/{cancellation}/terminate', [CancellationController::class, 'terminate'])->name('cancellations.terminate');
 
         // The service's extras (resource options). A quote is maths only.
         Route::post('services/{service}/resources/quote', [ServiceResourceController::class, 'quote'])->middleware('throttle:60,1')->name('services.resources.quote');

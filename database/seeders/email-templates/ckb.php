@@ -246,6 +246,58 @@ MD],
 
 {{ company.name }}
 MD],
+    'service.cancel_requested' => ['داواکارییەکەتمان بۆ هەڵوەشاندنەوەی {{ service.product }} پێگەیشت', <<<'MD'
+سڵاو {{ client.first_name }}،
+
+داوات لێ کردین **{{ cancellation.service }}** هەڵبوەشێنینەوە.
+
+کات: **{{ cancellation.when }}**
+
+ئیتر نوێ نابێتەوە. پێش کۆتاییهاتنی کۆپییەک لە فایل و ئیمەیڵەکانت هەڵبگرە، چونکە لەگەڵیدا دەسڕێنەوە.
+
+بڕیارەکەت گۆڕی، یان ئەمە تۆ نەبوویت؟ تا خزمەتگوزارییەکە کۆتایی دێت دەتوانیت داواکارییەکە بکشێنیتەوە:
+
+[خزمەتگوزارییەکەت بکەرەوە]({{ service.url }})
+
+{{ company.name }}
+MD],
+    'service.cancel_declined' => ['دەربارەی داواکارییەکەت بۆ هەڵوەشاندنەوەی {{ service.product }}', <<<'MD'
+سڵاو {{ client.first_name }}،
+
+**{{ cancellation.service }}**مان هەڵنەوەشاندەوە. دەمێنێتەوە و وەک پێشوو نوێ دەبێتەوە.
+
+پەیامی ئێمە بۆ تۆ:
+
+{{ cancellation.reply }}
+
+[خزمەتگوزارییەکەت بکەرەوە]({{ service.url }})
+
+{{ company.name }}
+MD],
+    'service.cancelled' => ['{{ service.product }} هەڵوەشێنرایەوە', <<<'MD'
+سڵاو {{ client.first_name }}،
+
+وەک داوات کرد، **{{ cancellation.service }}** ئێستا هەڵوەشێنراوەتەوە. ئیتر نوێ نابێتەوە.
+
+سوپاس کە لەگەڵمان بوویت. هەر کاتێک بتەوێت دەتوانیت دووبارە داوا بکەیت:
+
+[بڕۆ بۆ ئەکاونتەکەت]({{ client_area_url }})
+
+{{ company.name }}
+MD],
+    'admin.cancel_requested' => ['{{ client.name }} دەیەوێت {{ service.product }} هەڵبوەشێنێتەوە', <<<'MD'
+{{ client.name }} داوای هەڵوەشاندنەوەی **{{ cancellation.service }}** (خزمەتگوزاری #{{ service.id }}) کردووە.
+
+کات: **{{ cancellation.when }}**
+
+هۆکار:
+
+{{ cancellation.reason }}
+
+خزمەتگوزارییەکە بەردەوام کار دەکات تا خۆت کۆتایی پێ دەهێنیت.
+
+[خزمەتگوزارییەکە بکەرەوە]({{ admin_url }})
+MD],
     'ticket.opened' => ['[تیکت #{{ ticket.number }}] {{ ticket.subject }}', <<<'MD'
 سڵاو {{ client.first_name }}،
 

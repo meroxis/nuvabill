@@ -36,6 +36,7 @@ A new automation is **off** until you switch it on, so you can try it first.
 | A service is set up | Right away |
 | A service is suspended | Right away, also for suspensions by the nightly billing job |
 | A service is terminated | Right away |
+| A client asks to cancel a service | Right away |
 | A service has been active for a while | A number of days after it was set up |
 | A domain expires soon | A number of days before it expires |
 | A client opens a ticket | Right away |

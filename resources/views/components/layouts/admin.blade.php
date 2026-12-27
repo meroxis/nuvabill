@@ -6,7 +6,7 @@
         ['route' => 'admin.dashboard', 'match' => 'admin.dashboard', 'icon' => 'home', 'label' => __('Dashboard'), 'show' => true],
         ['route' => 'admin.clients.index', 'match' => 'admin.clients.*', 'icon' => 'users', 'label' => __('Clients'), 'show' => $can('clients.view')],
         ['route' => 'admin.orders.index', 'match' => 'admin.orders.*', 'icon' => 'cart', 'label' => __('Orders'), 'show' => $can('orders.manage'), 'count' => $pendingOrders],
-        ['route' => 'admin.services.index', 'match' => 'admin.services.*', 'icon' => 'box', 'label' => __('Services'), 'show' => $can('services.manage')],
+        ['route' => 'admin.services.index', 'match' => ['admin.services.*', 'admin.cancellations.*'], 'icon' => 'box', 'label' => __('Services'), 'show' => $can('services.manage')],
         ['route' => 'admin.domains.index', 'match' => 'admin.domains.*', 'icon' => 'globe', 'label' => __('Domains'), 'show' => $can('domains.manage')],
         ['route' => 'admin.invoices.index', 'match' => ['admin.invoices.*', 'admin.credit-notes.*', 'admin.exports.*'], 'icon' => 'receipt', 'label' => __('Invoices'), 'show' => $can('billing.view')],
         ['route' => 'admin.quotes.index', 'match' => 'admin.quotes.*', 'icon' => 'layers', 'label' => __('Quotes'), 'show' => $can('billing.view')],

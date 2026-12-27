@@ -111,6 +111,16 @@ class Service extends Model
     }
 
     /**
+     * The client's requests to cancel this service, handled ones too.
+     *
+     * @return HasMany<CancellationRequest, $this>
+     */
+    public function cancellationRequests(): HasMany
+    {
+        return $this->hasMany(CancellationRequest::class);
+    }
+
+    /**
      * The coupon that still takes money off this service's renewals, if any.
      *
      * @return BelongsTo<Coupon, $this>

@@ -246,6 +246,58 @@ MD],
 
 {{ company.name }}
 MD],
+    'service.cancel_requested' => ['我们已收到你取消 {{ service.product }} 的申请', <<<'MD'
+{{ client.first_name }}，你好：
+
+你申请取消 **{{ cancellation.service }}**。
+
+时间： **{{ cancellation.when }}**
+
+服务不再续费。请在结束前备份你的文件和邮件，因为它们会随服务一起删除。
+
+改变主意了，或者这不是你本人操作？在服务结束之前，你可以撤回申请：
+
+[打开你的服务]({{ service.url }})
+
+{{ company.name }}
+MD],
+    'service.cancel_declined' => ['关于你取消 {{ service.product }} 的申请', <<<'MD'
+{{ client.first_name }}，你好：
+
+我们没有取消 **{{ cancellation.service }}**。服务将保留，并照常续费。
+
+我们给你的留言：
+
+{{ cancellation.reply }}
+
+[打开你的服务]({{ service.url }})
+
+{{ company.name }}
+MD],
+    'service.cancelled' => ['{{ service.product }} 已取消', <<<'MD'
+{{ client.first_name }}，你好：
+
+按照你的要求，**{{ cancellation.service }}** 现已取消，不再续费。
+
+感谢你的支持。你可以随时再次订购：
+
+[前往你的账户]({{ client_area_url }})
+
+{{ company.name }}
+MD],
+    'admin.cancel_requested' => ['{{ client.name }} 想取消 {{ service.product }}', <<<'MD'
+{{ client.name }} 申请取消 **{{ cancellation.service }}**（服务 #{{ service.id }}）。
+
+时间： **{{ cancellation.when }}**
+
+原因：
+
+{{ cancellation.reason }}
+
+在你终止之前，服务会继续运行。
+
+[打开服务]({{ admin_url }})
+MD],
     'ticket.opened' => ['[工单 #{{ ticket.number }}] {{ ticket.subject }}', <<<'MD'
 {{ client.first_name }}，你好：
 
