@@ -31,7 +31,7 @@
                                     <div style="font-size:.85rem;color:var(--nb-good)">{{ __('Coupon: -:amount', ['amount' => money($line->discount, $currency)]) }}</div>
                                 @endif
                             </td>
-                            <td class="end num">{{ money($line->dueToday(), $currency) }}</td>
+                            <td class="end num">{{ money($line->subtotal(), $currency) }}</td>
                             <td class="end">
                                 <form method="POST" action="{{ route('cart.destroy', $line->index) }}">
                                     @csrf

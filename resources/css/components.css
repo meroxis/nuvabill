@@ -332,7 +332,10 @@
     }
 
     /* Tables */
+    /* position: a hidden column label (.sr-only is absolutely placed) stays
+       inside the scrolling table, so it cannot widen the whole page. */
     .table-wrap {
+        position: relative;
         overflow-x: auto;
     }
 

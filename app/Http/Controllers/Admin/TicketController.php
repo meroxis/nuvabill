@@ -8,6 +8,7 @@ use App\Ai\TicketAssistant;
 use App\Enums\TicketStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Admin;
+use App\Models\SavedReply;
 use App\Models\Ticket;
 use App\Models\TicketAttachment;
 use App\Models\TicketDepartment;
@@ -55,6 +56,10 @@ class TicketController extends Controller
         return view('admin.tickets.show', [
             'ticket' => $ticket,
             'staff' => Admin::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id')->all(),
+            // Saved replies with their placeholders already filled in for this ticket.
+            'savedReplies' => SavedReply::query()->orderBy('title')->orderBy('id')->get()
+                ->map(fn (SavedReply $reply): array => ['id' => $reply->id, 'title' => $reply->title, 'text' => $reply->textFor($ticket, $admin)])
+                ->all(),
             'ai' => [
                 'ready' => $aiReady,
                 'drafts' => $aiReady && $claude->isOn('drafts'),

@@ -8,7 +8,7 @@
         <div class="kpi"><small>{{ __('Owed to developers') }}</small><b>{{ money((int) $owed->sum('owed'), $currency) }}</b></div>
     </div>
 
-    <div class="grid-2" style="grid-template-columns:minmax(0,1fr) 340px;align-items:start">
+    <div class="grid-2" style="--grid-2-columns:minmax(0,1fr) 340px;align-items:start">
         <section class="card card-flush">
             <div class="card-header"><h2>{{ __('Owed to developers') }}</h2></div>
             <div class="table-wrap"><table class="table">

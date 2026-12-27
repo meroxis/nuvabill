@@ -5461,5 +5461,18 @@
     "Old WHMCS addresses reach Nuvabill": "Старые адреса WHMCS доходят до Nuvabill",
     "Old WHMCS addresses are not forwarded, so there is nothing to check.": "Старые адреса WHMCS не перенаправляются, поэтому проверять нечего.",
     "Your web server answers old .php addresses itself, so they cannot be forwarded.": "Ваш веб-сервер сам отвечает на старые адреса .php, поэтому их нельзя перенаправить.",
-    "Send unknown .php addresses to index.php. See the installation guide.": "Отправляйте неизвестные адреса .php на index.php. См. руководство по установке."
+    "Send unknown .php addresses to index.php. See the installation guide.": "Отправляйте неизвестные адреса .php на index.php. См. руководство по установке.",
+    "Saved replies": "Сохранённые ответы",
+    "Answers you write once. Insert one into a ticket reply, then change it before you send.": "Ответы, которые вы пишете один раз. Вставьте ответ в тикет и измените его перед отправкой.",
+    "No saved replies yet": "Сохранённых ответов пока нет",
+    "Add the answers you send most often, such as how to point a domain to your nameservers.": "Добавьте ответы, которые отправляете чаще всего, например как направить домен на ваши серверы имён.",
+    "Text": "Текст",
+    "New saved reply": "Новый сохранённый ответ",
+    "For example Nameservers": "Например, Серверы имён",
+    "These are filled in for the ticket when you insert the reply.": "Они заполняются данными тикета, когда вы вставляете ответ.",
+    "Insert a saved reply": "Вставить сохранённый ответ",
+    "Edit saved replies": "Изменить сохранённые ответы",
+    "Saved reply added.": "Сохранённый ответ добавлен.",
+    "Saved reply saved.": "Сохранённый ответ сохранён.",
+    "Saved reply deleted.": "Сохранённый ответ удалён."
 }

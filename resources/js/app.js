@@ -74,6 +74,34 @@ document.addEventListener('change', (event) => {
 checkFileLimits();
 
 /**
+ * Saved replies: <select data-insert-into="textarea-id"> with the text in each option's data-text.
+ * The text goes in where the cursor is, or replaces the selected text, and the select returns to
+ * its first option. The input event keeps other scripts that watch the box in step.
+ */
+document.addEventListener('change', (event) => {
+    const select = event.target;
+
+    if (!(select instanceof HTMLSelectElement) || select.dataset.insertInto === undefined) {
+        return;
+    }
+
+    const box = document.getElementById(select.dataset.insertInto);
+    const text = select.selectedOptions[0]?.dataset.text ?? '';
+    select.selectedIndex = 0;
+
+    if (!(box instanceof HTMLTextAreaElement) || text === '') {
+        return;
+    }
+
+    const start = box.selectionStart ?? box.value.length;
+    const end = box.selectionEnd ?? box.value.length;
+    box.value = box.value.slice(0, start) + text + box.value.slice(end);
+    box.selectionStart = box.selectionEnd = start + text.length;
+    box.dispatchEvent(new Event('input', { bubbles: true }));
+    box.focus();
+});
+
+/**
  * Copy buttons: <button data-copy="text to copy">.
  */
 const copyTimers = new WeakMap();

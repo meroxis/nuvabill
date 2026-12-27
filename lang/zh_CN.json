@@ -5461,5 +5461,18 @@
     "Old WHMCS addresses reach Nuvabill": "旧的 WHMCS 地址能到达 Nuvabill",
     "Old WHMCS addresses are not forwarded, so there is nothing to check.": "旧的 WHMCS 地址没有转发，因此无需检查。",
     "Your web server answers old .php addresses itself, so they cannot be forwarded.": "你的 Web 服务器自己应答旧的 .php 地址，因此无法转发它们。",
-    "Send unknown .php addresses to index.php. See the installation guide.": "将未知的 .php 地址发送到 index.php。请参阅安装指南。"
+    "Send unknown .php addresses to index.php. See the installation guide.": "将未知的 .php 地址发送到 index.php。请参阅安装指南。",
+    "Saved replies": "已保存的回复",
+    "Answers you write once. Insert one into a ticket reply, then change it before you send.": "只需写一次的回复。将其插入工单回复，发送前可再修改。",
+    "No saved replies yet": "暂无已保存的回复",
+    "Add the answers you send most often, such as how to point a domain to your nameservers.": "添加您最常发送的回复，例如如何将域名指向您的域名服务器。",
+    "Text": "文本",
+    "New saved reply": "新建已保存的回复",
+    "For example Nameservers": "例如：域名服务器",
+    "These are filled in for the ticket when you insert the reply.": "插入回复时，这些内容会按该工单自动填写。",
+    "Insert a saved reply": "插入已保存的回复",
+    "Edit saved replies": "编辑已保存的回复",
+    "Saved reply added.": "已保存的回复已添加。",
+    "Saved reply saved.": "已保存的回复已更新。",
+    "Saved reply deleted.": "已保存的回复已删除。"
 }

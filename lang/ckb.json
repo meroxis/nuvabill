@@ -5461,5 +5461,18 @@
     "Old WHMCS addresses reach Nuvabill": "ناونیشانە کۆنەکانی WHMCS دەگەنە Nuvabill",
     "Old WHMCS addresses are not forwarded, so there is nothing to check.": "ناونیشانە کۆنەکانی WHMCS ناگوازرێنەوە، بۆیە هیچ شتێک نییە بۆ پشکنین.",
     "Your web server answers old .php addresses itself, so they cannot be forwarded.": "ڕاژەکاری وێبەکەت خۆی وەڵامی ناونیشانە کۆنەکانی .php دەداتەوە، بۆیە ناتوانرێن بگوازرێنەوە.",
-    "Send unknown .php addresses to index.php. See the installation guide.": "ناونیشانە نەناسراوەکانی .php بنێرە بۆ index.php. ڕێنمایی دامەزراندن ببینە."
+    "Send unknown .php addresses to index.php. See the installation guide.": "ناونیشانە نەناسراوەکانی .php بنێرە بۆ index.php. ڕێنمایی دامەزراندن ببینە.",
+    "Saved replies": "وەڵامە پاشەکەوتکراوەکان",
+    "Answers you write once. Insert one into a ticket reply, then change it before you send.": "وەڵامێک کە جارێک دەینووسیت. یەکێکیان بخەرە ناو وەڵامی تیکتێک، پاشان پێش ناردن بیگۆڕە.",
+    "No saved replies yet": "هێشتا هیچ وەڵامێکی پاشەکەوتکراو نییە",
+    "Add the answers you send most often, such as how to point a domain to your nameservers.": "ئەو وەڵامانە زیاد بکە کە زۆرترین جار دەیاننێریت، وەک چۆنیەتی بەستنەوەی دۆمەین بە نەیمسێرڤەرەکانت.",
+    "Text": "دەق",
+    "New saved reply": "وەڵامی پاشەکەوتکراوی نوێ",
+    "For example Nameservers": "بۆ نموونە نەیمسێرڤەرەکان",
+    "These are filled in for the ticket when you insert the reply.": "ئەمانە بۆ تیکتەکە پڕ دەکرێنەوە کاتێک وەڵامەکە دەخەیتە ناوی.",
+    "Insert a saved reply": "خستنەناوی وەڵامێکی پاشەکەوتکراو",
+    "Edit saved replies": "دەستکاریکردنی وەڵامە پاشەکەوتکراوەکان",
+    "Saved reply added.": "وەڵامی پاشەکەوتکراو زیادکرا.",
+    "Saved reply saved.": "وەڵامی پاشەکەوتکراو پاشەکەوت کرا.",
+    "Saved reply deleted.": "وەڵامی پاشەکەوتکراو سڕایەوە."
 }

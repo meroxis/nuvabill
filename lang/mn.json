@@ -5461,5 +5461,18 @@
     "Old WHMCS addresses reach Nuvabill": "WHMCS-ийн хуучин хаягууд Nuvabill-д хүрдэг",
     "Old WHMCS addresses are not forwarded, so there is nothing to check.": "WHMCS-ийн хуучин хаягууд дамжуулагддаггүй тул шалгах зүйл алга.",
     "Your web server answers old .php addresses itself, so they cannot be forwarded.": "Таны вэб сервер хуучин .php хаягуудад өөрөө хариулдаг тул тэдгээрийг дамжуулах боломжгүй.",
-    "Send unknown .php addresses to index.php. See the installation guide.": "Үл мэдэгдэх .php хаягуудыг index.php руу илгээнэ үү. Суулгах зааврыг үзнэ үү."
+    "Send unknown .php addresses to index.php. See the installation guide.": "Үл мэдэгдэх .php хаягуудыг index.php руу илгээнэ үү. Суулгах зааврыг үзнэ үү.",
+    "Saved replies": "Хадгалсан хариултууд",
+    "Answers you write once. Insert one into a ticket reply, then change it before you send.": "Нэг удаа бичээд хадгалдаг хариултууд. Хүсэлтийн хариунд оруулаад, илгээхээсээ өмнө засна.",
+    "No saved replies yet": "Одоогоор хадгалсан хариулт байхгүй",
+    "Add the answers you send most often, such as how to point a domain to your nameservers.": "Хамгийн их илгээдэг хариултуудаа нэмнэ үү. Жишээ нь домэйнийг нэрийн серверүүд рүү хэрхэн чиглүүлэх тухай.",
+    "Text": "Текст",
+    "New saved reply": "Шинэ хадгалсан хариулт",
+    "For example Nameservers": "Жишээ нь: Нэрийн серверүүд",
+    "These are filled in for the ticket when you insert the reply.": "Хариултыг оруулах үед эдгээр нь тухайн хүсэлтийн мэдээллээр бөглөгдөнө.",
+    "Insert a saved reply": "Хадгалсан хариулт оруулах",
+    "Edit saved replies": "Хадгалсан хариултуудыг засах",
+    "Saved reply added.": "Хадгалсан хариулт нэмлээ.",
+    "Saved reply saved.": "Хадгалсан хариултыг хадгаллаа.",
+    "Saved reply deleted.": "Хадгалсан хариултыг устгалаа."
 }

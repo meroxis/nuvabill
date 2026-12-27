@@ -5461,5 +5461,18 @@
     "Old WHMCS addresses reach Nuvabill": "ที่อยู่เดิมของ WHMCS มาถึง Nuvabill",
     "Old WHMCS addresses are not forwarded, so there is nothing to check.": "ไม่มีการส่งต่อที่อยู่เดิมของ WHMCS จึงไม่มีอะไรให้ตรวจ",
     "Your web server answers old .php addresses itself, so they cannot be forwarded.": "เว็บเซิร์ฟเวอร์ของคุณตอบที่อยู่ .php เดิมเอง จึงส่งต่อไม่ได้",
-    "Send unknown .php addresses to index.php. See the installation guide.": "ส่งที่อยู่ .php ที่ไม่รู้จักไปที่ index.php ดูคู่มือการติดตั้ง"
+    "Send unknown .php addresses to index.php. See the installation guide.": "ส่งที่อยู่ .php ที่ไม่รู้จักไปที่ index.php ดูคู่มือการติดตั้ง",
+    "Saved replies": "คำตอบที่บันทึกไว้",
+    "Answers you write once. Insert one into a ticket reply, then change it before you send.": "คำตอบที่คุณเขียนเพียงครั้งเดียว แทรกลงในการตอบทิกเก็ต แล้วแก้ไขก่อนส่ง",
+    "No saved replies yet": "ยังไม่มีคำตอบที่บันทึกไว้",
+    "Add the answers you send most often, such as how to point a domain to your nameservers.": "เพิ่มคำตอบที่คุณส่งบ่อยที่สุด เช่น วิธีชี้โดเมนมายังเนมเซิร์ฟเวอร์ของคุณ",
+    "Text": "ข้อความ",
+    "New saved reply": "คำตอบที่บันทึกไว้ใหม่",
+    "For example Nameservers": "ตัวอย่างเช่น เนมเซิร์ฟเวอร์",
+    "These are filled in for the ticket when you insert the reply.": "ระบบจะเติมข้อมูลเหล่านี้ตามทิกเก็ตเมื่อคุณแทรกคำตอบ",
+    "Insert a saved reply": "แทรกคำตอบที่บันทึกไว้",
+    "Edit saved replies": "แก้ไขคำตอบที่บันทึกไว้",
+    "Saved reply added.": "เพิ่มคำตอบที่บันทึกไว้แล้ว",
+    "Saved reply saved.": "บันทึกคำตอบแล้ว",
+    "Saved reply deleted.": "ลบคำตอบที่บันทึกไว้แล้ว"
 }

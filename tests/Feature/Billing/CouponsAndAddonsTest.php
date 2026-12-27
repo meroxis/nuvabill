@@ -50,6 +50,20 @@ class CouponsAndAddonsTest extends TestCase
         $this->assertSame(1, Coupon::query()->sole()->redemptions()->count());
     }
 
+    public function test_the_cart_and_checkout_show_the_price_before_the_coupon_so_the_rows_add_up(): void
+    {
+        $product = Product::factory()->priced(1000, setupFee: 500)->create();
+        Coupon::factory()->create(['code' => 'WELCOME20', 'value' => 20]);
+
+        $this->actingAs(Client::factory()->create(), 'web')->post(route('cart.store'), ['product_id' => $product->id, 'billing_cycle' => 'monthly', 'domain' => 'razstudio.com']);
+        $this->post(route('cart.coupon'), ['code' => 'welcome20'])->assertSessionHasNoErrors();
+
+        // $15.00 for the line, -$2.00 for the coupon, $13.00 to pay: the discount is taken off once.
+        foreach (['cart.show', 'checkout.show'] as $page) {
+            $this->get(route($page))->assertOk()->assertSeeInOrder(['$15.00', '-$2.00', '$13.00']);
+        }
+    }
+
     public function test_a_coupon_for_the_first_three_payments_stops_after_three(): void
     {
         $product = Product::factory()->priced(1000)->create();
