@@ -5431,5 +5431,7 @@
     "Why are you leaving? (optional)": "Почему вы уходите? (необязательно)",
     "Save a copy of your files and emails first. When the service ends, they are deleted and cannot be brought back.": "Сначала сохраните копию файлов и писем. Когда услуга закончится, они будут удалены и их нельзя будет вернуть.",
     "Ask to cancel": "Попросить об отмене",
-    "A client asks to cancel a service": "Клиент просит отменить услугу"
+    "A client asks to cancel a service": "Клиент просит отменить услугу",
+    "Ends :date": "Закончится :date",
+    "Cancellation requested": "Запрошена отмена"
 }

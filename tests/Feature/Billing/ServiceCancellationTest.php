@@ -16,6 +16,7 @@ use App\Models\CancellationRequest;
 use App\Models\Client;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
+use App\Models\PaymentMethod;
 use App\Models\Product;
 use App\Models\Service;
 use App\Support\AttentionList;
@@ -79,6 +80,41 @@ class ServiceCancellationTest extends TestCase
 
         $this->assertSame(0, Invoice::query()->where('status', InvoiceStatus::Unpaid)->count());
         $this->assertSame(ServiceStatus::Active, $this->service->fresh()->status);
+    }
+
+    public function test_the_lists_say_the_service_ends_instead_of_renews(): void
+    {
+        $this->actingAs($this->service->client);
+        $this->get(route('client.services.index'))->assertSee('Renews 16 Oct 2026');
+
+        $this->ask('period_end');
+        $this->get(route('client.services.index'))->assertOk()->assertSee('Ends 16 Oct 2026')->assertDontSee('Renews 16 Oct 2026');
+        $this->get(route('client.dashboard'))->assertOk()->assertSee('Ends 16 Oct 2026');
+
+        $this->delete(route('client.services.cancel.destroy', $this->service));
+        $this->get(route('client.services.index'))->assertSee('Renews 16 Oct 2026');
+
+        $this->ask('now');
+        $this->get(route('client.services.index'))->assertSee('Cancellation requested')->assertDontSee('Renews 16 Oct 2026');
+        $this->get(route('client.dashboard'))->assertSee('Cancellation requested');
+    }
+
+    public function test_the_next_automatic_payments_leave_out_a_service_being_cancelled(): void
+    {
+        $client = $this->service->client;
+        $client->forceFill(['auto_pay' => true])->save();
+        PaymentMethod::query()->create([
+            'client_id' => $client->id, 'gateway' => 'stripe', 'type' => PaymentMethod::TYPE_CARD, 'reference' => 'pm_visa',
+            'customer_reference' => 'cus_raz', 'brand' => 'visa', 'last4' => '4242', 'expires_month' => 8, 'expires_year' => 2028, 'is_default' => true,
+        ]);
+        $this->enableGateway('stripe', ['secret_key' => 'sk_test_123', 'webhook_secret' => 'whsec_test']);
+        $this->setSettings(['billing.autopay' => true]);
+        $this->actingAs($client);
+
+        $this->get(route('client.account.payment-methods'))->assertOk()->assertSee('renews 16 Oct 2026');
+
+        $this->openRequest('period_end');
+        $this->get(route('client.account.payment-methods'))->assertOk()->assertSee('Next automatic payments')->assertDontSee('renews 16 Oct 2026');
     }
 
     public function test_a_second_request_and_other_clients_are_refused(): void

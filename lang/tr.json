@@ -5431,5 +5431,7 @@
     "Why are you leaving? (optional)": "Neden ayrılıyorsunuz? (isteğe bağlı)",
     "Save a copy of your files and emails first. When the service ends, they are deleted and cannot be brought back.": "Önce dosyalarınızın ve e-postalarınızın bir kopyasını alın. Hizmet sona erdiğinde silinirler ve geri getirilemezler.",
     "Ask to cancel": "İptal iste",
-    "A client asks to cancel a service": "Bir müşteri bir hizmetin iptalini ister"
+    "A client asks to cancel a service": "Bir müşteri bir hizmetin iptalini ister",
+    "Ends :date": ":date tarihinde sona erer",
+    "Cancellation requested": "İptal istendi"
 }

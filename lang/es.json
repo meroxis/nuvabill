@@ -5431,5 +5431,7 @@
     "Why are you leaving? (optional)": "¿Por qué te vas? (opcional)",
     "Save a copy of your files and emails first. When the service ends, they are deleted and cannot be brought back.": "Guarda primero una copia de tus archivos y correos. Cuando el servicio termina, se eliminan y no se pueden recuperar.",
     "Ask to cancel": "Pedir la cancelación",
-    "A client asks to cancel a service": "Un cliente pide cancelar un servicio"
+    "A client asks to cancel a service": "Un cliente pide cancelar un servicio",
+    "Ends :date": "Termina el :date",
+    "Cancellation requested": "Cancelación solicitada"
 }

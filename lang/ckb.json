@@ -5431,5 +5431,7 @@
     "Why are you leaving? (optional)": "بۆچی دەڕۆیت؟ (ئارەزوومەندانە)",
     "Save a copy of your files and emails first. When the service ends, they are deleted and cannot be brought back.": "سەرەتا کۆپییەک لە فایل و ئیمەیڵەکانت هەڵبگرە. کاتێک خزمەتگوزارییەکە کۆتایی دێت، دەسڕێنەوە و ناگەڕێنرێنەوە.",
     "Ask to cancel": "داوای هەڵوەشاندنەوە بکە",
-    "A client asks to cancel a service": "کڕیارێک داوای هەڵوەشاندنەوەی خزمەتگوزارییەک دەکات"
+    "A client asks to cancel a service": "کڕیارێک داوای هەڵوەشاندنەوەی خزمەتگوزارییەک دەکات",
+    "Ends :date": "لە :date کۆتایی دێت",
+    "Cancellation requested": "داوای هەڵوەشاندنەوە کراوە"
 }

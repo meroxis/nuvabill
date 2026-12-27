@@ -5431,5 +5431,7 @@
     "Why are you leaving? (optional)": "ทำไมคุณถึงยกเลิก? (ไม่บังคับ)",
     "Save a copy of your files and emails first. When the service ends, they are deleted and cannot be brought back.": "โปรดสำรองไฟล์และอีเมลก่อน เมื่อบริการสิ้นสุด ข้อมูลจะถูกลบและกู้คืนไม่ได้",
     "Ask to cancel": "ขอยกเลิก",
-    "A client asks to cancel a service": "ลูกค้าขอยกเลิกบริการ"
+    "A client asks to cancel a service": "ลูกค้าขอยกเลิกบริการ",
+    "Ends :date": "สิ้นสุดวันที่ :date",
+    "Cancellation requested": "ขอยกเลิกแล้ว"
 }

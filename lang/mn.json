@@ -5431,5 +5431,7 @@
     "Why are you leaving? (optional)": "Та яагаад явж байна вэ? (заавал биш)",
     "Save a copy of your files and emails first. When the service ends, they are deleted and cannot be brought back.": "Эхлээд файл, имэйлээ хуулж аваарай. Үйлчилгээ дуусахад тэд устах бөгөөд сэргээх боломжгүй.",
     "Ask to cancel": "Цуцлах хүсэлт гаргах",
-    "A client asks to cancel a service": "Үйлчлүүлэгч үйлчилгээ цуцлах хүсэлт гаргана"
+    "A client asks to cancel a service": "Үйлчлүүлэгч үйлчилгээ цуцлах хүсэлт гаргана",
+    "Ends :date": ":date өдөр дуусна",
+    "Cancellation requested": "Цуцлах хүсэлт гаргасан"
 }

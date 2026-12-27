@@ -5431,5 +5431,7 @@
     "Why are you leaving? (optional)": "لماذا تغادر؟ (اختياري)",
     "Save a copy of your files and emails first. When the service ends, they are deleted and cannot be brought back.": "احفظ أولًا نسخة من ملفاتك ورسائلك. عند انتهاء الخدمة تُحذف ولا يمكن استعادتها.",
     "Ask to cancel": "طلب الإلغاء",
-    "A client asks to cancel a service": "عميل يطلب إلغاء خدمة"
+    "A client asks to cancel a service": "عميل يطلب إلغاء خدمة",
+    "Ends :date": "تنتهي في :date",
+    "Cancellation requested": "طُلب الإلغاء"
 }

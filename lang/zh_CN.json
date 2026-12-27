@@ -5431,5 +5431,7 @@
     "Why are you leaving? (optional)": "你为什么要离开？（可选）",
     "Save a copy of your files and emails first. When the service ends, they are deleted and cannot be brought back.": "请先备份你的文件和邮件。服务结束后，它们会被删除且无法恢复。",
     "Ask to cancel": "申请取消",
-    "A client asks to cancel a service": "客户申请取消服务"
+    "A client asks to cancel a service": "客户申请取消服务",
+    "Ends :date": "将于 :date 结束",
+    "Cancellation requested": "已申请取消"
 }

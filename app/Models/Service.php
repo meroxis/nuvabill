@@ -121,6 +121,16 @@ class Service extends Model
     }
 
     /**
+     * The request to cancel this service that still stands, if any.
+     *
+     * @return HasOne<CancellationRequest, $this>
+     */
+    public function liveCancellation(): HasOne
+    {
+        return $this->hasOne(CancellationRequest::class)->live();
+    }
+
+    /**
      * The coupon that still takes money off this service's renewals, if any.
      *
      * @return BelongsTo<Coupon, $this>

@@ -102,4 +102,14 @@ class CancellationRequest extends Model
             ? __('At the end of the paid period, :date', ['date' => $this->ends_on->translatedFormat('d M Y')])
             : __('As soon as possible');
     }
+
+    /**
+     * The same in short, for lists that otherwise show the next renewal.
+     */
+    public function shortLabel(): string
+    {
+        return $this->isAtPeriodEnd() && $this->ends_on !== null
+            ? __('Ends :date', ['date' => $this->ends_on->translatedFormat('d M Y')])
+            : __('Cancellation requested');
+    }
 }

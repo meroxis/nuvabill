@@ -17,7 +17,7 @@
                 $cards = $services instanceof \Illuminate\Pagination\AbstractPaginator ? $services->getCollection() : $services;
 
                 if ($cards instanceof \Illuminate\Database\Eloquent\Collection) {
-                    $cards->loadMissing(['addons', 'resources']);
+                    $cards->loadMissing(['addons', 'resources', 'liveCancellation']);
                 }
             @endphp
             @foreach ($services as $service)
