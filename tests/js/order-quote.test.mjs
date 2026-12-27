@@ -13,7 +13,7 @@ function formOf(entries) {
 
 /** The component as Alpine makes it, with the form it reads. */
 function component(config, form) {
-    const data = orderQuote({ url: '/store-api/quote', text: { renews: 'Renews at :amount' }, ...config });
+    const data = orderQuote({ url: '/store-api/quote', ...config });
     data.$refs = { form };
 
     return data;
@@ -49,7 +49,7 @@ test('the answer replaces the total, and a problem never leaves an old price', a
         }
     };
     const answers = [
-        { ok: true, status: 200, json: async () => ({ total_label: '$20', renewal: '$10 monthly', lines: [] }) },
+        { ok: true, status: 200, json: async () => ({ total_label: '$20', lines: [] }) },
         { ok: false, status: 422, json: async () => ({ errors: { domain: ['We do not sell .xyz domains.'] } }) },
         { ok: false, status: 429, json: async () => ({ message: 'Too Many Attempts.' }) },
     ];
@@ -59,7 +59,6 @@ test('the answer replaces the total, and a problem never leaves an old price', a
     assert.equal(data.total(), '$10');
     await data.refresh();
     assert.equal(data.total(), '$20');
-    assert.equal(data.renewsText(), 'Renews at $10 monthly');
     assert.equal(fetch.mock.calls[0].arguments[1].headers['X-CSRF-TOKEN'], 'abc');
 
     await data.refresh();

@@ -4,7 +4,7 @@
  * always matches the cart, with add-ons, extras, setup fees and tax.
  *
  * Usage: <div x-data="orderQuote(@js($config))"> around the order form (x-ref="form"), where
- * $config is {cycle, quote, url, text: {renews}} and quote is QuickOrderController::firstQuote().
+ * $config is {cycle, quote, url} and quote is QuickOrderController::firstQuote().
  */
 
 /** Fields a price never needs: the token goes in a header, the others may hold what the client typed for the server. */
@@ -92,10 +92,6 @@ export function orderQuote(config = {}) {
 
         total() {
             return this.quote?.total_label ?? '—';
-        },
-
-        renewsText() {
-            return this.quote?.renewal ? String(config.text?.renews ?? '').split(':amount').join(this.quote.renewal) : '';
         },
 
         /** Add-ons and extras under a line, for example "+ Daily backups". */

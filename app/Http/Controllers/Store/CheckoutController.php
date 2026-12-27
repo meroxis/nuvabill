@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Store;
 
 use App\Billing\Cart;
+use App\Billing\CartRenewals;
 use App\Billing\CouponUnavailable;
 use App\Billing\OrderPlacer;
 use App\Billing\ResourceSoldOut;
@@ -37,6 +38,7 @@ class CheckoutController extends Controller
             'lines' => $lines,
             'total' => $tax['total'],
             'tax' => $tax,
+            'renewals' => app(CartRenewals::class)->texts($lines, $currency, $client),
             'discount' => $lines->sum(fn ($line): int => $line->discount),
             'coupon' => $cart->coupon($currency, $client),
             'couponProblem' => $cart->couponProblem($currency, $client),

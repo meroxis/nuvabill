@@ -15,7 +15,6 @@
             'cycle' => $selectedCycle,
             'quote' => $quote,
             'url' => $canOrder ? route('store.api.quote', absolute: false) : null,
-            'text' => ['renews' => __('Renews at :amount')],
         ];
     @endphp
 
@@ -100,7 +99,12 @@
                     <div class="summary-row total" aria-live="polite" x-bind:data-loading="loading">
                         <span>{{ __('Total due today') }}</span><span class="num" x-text="total()">{{ $quote['total_label'] ?? '—' }}</span>
                     </div>
-                    <p class="muted summary-note" style="margin:0" x-show="quote && quote.renewal" x-text="renewsText()" @if (! ($quote['renewal'] ?? null)) x-cloak @endif>{{ __('Renews at :amount', ['amount' => $quote['renewal'] ?? '']) }}</p>
+                    @foreach ($quote['renewals'] ?? [] as $renewal)
+                        <p class="muted summary-note" style="margin:0" x-show="false"><bdi>{{ $renewal }}</bdi></p>
+                    @endforeach
+                    <template x-for="renewal in (quote ? quote.renewals : [])" :key="renewal">
+                        <p class="muted summary-note" style="margin:0"><bdi x-text="renewal"></bdi></p>
+                    </template>
                     <p class="error" style="margin:0" role="alert" x-show="problem" x-text="problem" x-cloak></p>
                 @endif
                 <button class="btn btn-primary btn-block" type="submit" form="order-form" @disabled(! $canOrder)><x-icon name="cart" />{{ __('Add to cart') }}</button>
