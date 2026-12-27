@@ -122,7 +122,9 @@ class ClientContactsTest extends TestCase
             }
         }
 
-        $this->assertEqualsCanonicalizing(['order.confirmation', 'invoice.created', 'invoice.credit_note', 'invoice.payment_received', 'invoice.autopay_upcoming', 'invoice.autopay_failed', 'invoice.reminder', 'payment.method_expiring', 'quote.sent'], $got['billing@example.test']);
+        // The late fee email is a billing email too, on versions that have it.
+        $lateFee = $keys->intersect(['invoice.late_fee'])->values()->all();
+        $this->assertEqualsCanonicalizing([...$lateFee, 'order.confirmation', 'invoice.created', 'invoice.credit_note', 'invoice.payment_received', 'invoice.autopay_upcoming', 'invoice.autopay_failed', 'invoice.reminder', 'payment.method_expiring', 'quote.sent'], $got['billing@example.test']);
         $this->assertEqualsCanonicalizing(['service.suspended', 'service.unsuspended', 'service.plan_changed', 'service.resources_changed', 'domain.registered', 'domain.transfer_started', 'domain.renewed', 'domain.expiring', 'ticket.opened', 'ticket.reply'], $got['tech@example.test']);
     }
 
