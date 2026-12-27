@@ -38,6 +38,10 @@ class NewOrderMessagesTest extends TestCase
         $this->fillCart($client);
 
         $this->get(route('checkout.show'))->assertOk()->assertSeeInOrder(['Paid from your wallet', '-$3.00', 'Left to pay', '$7.00']);
+        $client->forceFill(['credit' => 1000])->save();
+        $this->get(route('checkout.show'))->assertSee('$0.00')->assertDontSee('Next you choose how to pay');
+        $client->forceFill(['credit' => 300])->save();
+
         $this->post(route('checkout.store'))->assertSessionHas('status', fn (string $status): bool => str_ends_with($status, '$3.00 was paid from your wallet.'));
         $this->assertSame(700, Order::query()->sole()->invoice->balance());
     }

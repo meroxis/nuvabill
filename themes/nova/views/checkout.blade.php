@@ -23,7 +23,9 @@
                     @endif
                     <x-captcha form="checkout" />
                     <button class="btn btn-primary" type="submit">{{ __('Place order') }}</button>
-                    <p class="muted" style="margin:0;font-size:.85rem">{{ __('Next you choose how to pay. Your service is set up as soon as the payment arrives.') }}</p>
+                    @if ($total > $walletPays)
+                        <p class="muted" style="margin:0;font-size:.85rem">{{ __('Next you choose how to pay. Your service is set up as soon as the payment arrives.') }}</p>
+                    @endif
                 </form>
             @else
                 <section class="card" style="display:grid;gap:1rem">

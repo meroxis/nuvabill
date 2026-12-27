@@ -63,33 +63,27 @@ final class SettingsForm
     }
 
     /**
-     * A payment gateway's fields with "Name shown to clients" repeated for each other language of
-     * the site. Gateways without that field stay as they are.
+     * A payment gateway's fields, followed by "Name shown to clients" for each other language of the
+     * site. Gateways without that field stay as they are.
      *
      * @param  array<string, array<string, mixed>>  $fields
      * @return array<string, array<string, mixed>>
      */
     public static function withNameLanguages(array $fields): array
     {
-        $result = [];
-
-        foreach ($fields as $key => $field) {
-            $result[$key] = $field;
-
-            if ($key !== 'display_name') {
-                continue;
-            }
-
-            foreach (array_keys(ContentLanguages::others()) as $locale) {
-                $result['display_name_'.$locale] = [
-                    'label' => __('Name shown in :language', ['language' => Locales::displayName($locale)]),
-                    'type' => 'text',
-                    'help' => __('Leave empty to show the main name.'),
-                ];
-            }
+        if (! isset($fields['display_name'])) {
+            return $fields;
         }
 
-        return $result;
+        foreach (array_keys(ContentLanguages::others()) as $locale) {
+            $fields['display_name_'.$locale] = [
+                'label' => __('Name shown in :language', ['language' => Locales::displayName($locale)]),
+                'type' => 'text',
+                'help' => __('Leave empty to show the main name.'),
+            ];
+        }
+
+        return $fields;
     }
 
     /**
