@@ -7,7 +7,9 @@
         <x-status :value="$service->status" />
     </div>
     <div class="muted" style="font-size:.85rem">
-        @if ($service->next_due_date && $service->billing_cycle->isRecurring())
+        @if ($service->liveCancellation)
+            {{ $service->liveCancellation->shortLabel() }}
+        @elseif ($service->next_due_date && $service->billing_cycle->isRecurring())
             {{ __('Renews :date for :amount', ['date' => $service->next_due_date->translatedFormat('d M Y'), 'amount' => money($service->renewalTotal(), $service->currency)]) }}
         @else
             {{ $service->billing_cycle->label() }}

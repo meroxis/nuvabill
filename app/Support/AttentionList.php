@@ -10,6 +10,7 @@ use App\Enums\PowerState;
 use App\Enums\ServiceStatus;
 use App\Models\ActivityLog;
 use App\Models\Admin;
+use App\Models\CancellationRequest;
 use App\Models\Domain;
 use App\Models\HealthRun;
 use App\Models\Invoice;
@@ -99,6 +100,7 @@ final class AttentionList
 
         array_push($items, ...self::hardware($may));
         array_push($items, ...self::resourceChanges($may));
+        array_push($items, ...self::cancellations($may));
 
         if ($admin instanceof Admin) {
             array_push($items, ...app(AttentionItems::class)->for($admin));
@@ -319,5 +321,29 @@ final class AttentionList
                 'action' => __('Review'),
             ]];
         }, [], report: false);
+    }
+
+    /**
+     * Clients who asked to cancel a service: new requests, and confirmed ones whose end date has come.
+     *
+     * @param  callable(string): bool  $may
+     * @return list<array{key: string, tone: string, text: string, url: string|null, action: string|null}>
+     */
+    private static function cancellations(callable $may): array
+    {
+        if (! $may('services.manage')) {
+            return [];
+        }
+
+        // While an update has not made the table yet, there is nothing to list.
+        $count = (int) rescue(fn (): int => CancellationRequest::query()->needsStaff()->count(), 0, report: false);
+
+        return $count === 0 ? [] : [[
+            'key' => 'services.cancellations',
+            'tone' => 'warn',
+            'text' => trans_choice(':count request to cancel a service is waiting for you.|:count requests to cancel a service are waiting for you.', $count, ['count' => $count]),
+            'url' => route('admin.cancellations.index'),
+            'action' => __('Review'),
+        ]];
     }
 }

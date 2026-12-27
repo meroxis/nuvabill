@@ -28,6 +28,7 @@
                     <x-input name="payment_terms_days" type="number" min="0" max="90" :label="__('Days to pay manual invoices')" :value="$settings['billing.payment_terms_days']" required />
                     <x-checkbox name="plan_changes" :label="__('Clients can upgrade and downgrade')" :help="__('Clients move to the plans you pick on each product, and pay only the difference for the days left.')" :checked="$settings['billing.plan_changes']" />
                     <x-checkbox name="resource_changes" :label="__('Clients can add and remove resources')" :help="__('Clients change the sliders on their services and pay only for the days left. Removing extras follows the downgrade setting below.')" :checked="$settings['billing.resource_changes']" />
+                    <x-checkbox name="cancellations" :label="__('Clients can ask to cancel a service')" :help="__('They choose now or the end of the paid period. Nothing is removed until your staff end the service.')" :checked="$settings['billing.cancellations']" />
                     <x-select name="downgrade" :label="__('When a client moves to a cheaper plan')" :options="['credit' => __('Change now and add the unused amount to their wallet'), 'renewal' => __('Change on the next renewal date')]" :value="$settings['billing.downgrade']" required />
                 </div>
             </section>

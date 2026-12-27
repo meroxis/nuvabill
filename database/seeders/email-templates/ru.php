@@ -257,6 +257,58 @@ MD],
 
 {{ company.name }}
 MD],
+    'service.cancel_requested' => ['Мы получили ваш запрос на отмену {{ service.product }}', <<<'MD'
+Здравствуйте, {{ client.first_name }}!
+
+Вы попросили отменить **{{ cancellation.service }}**.
+
+Когда: **{{ cancellation.when }}**
+
+Услуга больше не продлевается. Сохраните копию файлов и писем до её окончания: они удаляются вместе с ней.
+
+Передумали или это были не вы? Запрос можно отозвать, пока услуга не закончилась:
+
+[Открыть услугу]({{ service.url }})
+
+{{ company.name }}
+MD],
+    'service.cancel_declined' => ['О вашем запросе на отмену {{ service.product }}', <<<'MD'
+Здравствуйте, {{ client.first_name }}!
+
+Мы не отменили **{{ cancellation.service }}**. Услуга остаётся и продлевается как раньше.
+
+Наше сообщение для вас:
+
+{{ cancellation.reply }}
+
+[Открыть услугу]({{ service.url }})
+
+{{ company.name }}
+MD],
+    'service.cancelled' => ['{{ service.product }}: услуга отменена', <<<'MD'
+Здравствуйте, {{ client.first_name }}!
+
+Как вы просили, услуга **{{ cancellation.service }}** отменена. Она больше не продлевается.
+
+Спасибо, что были с нами. Вы можете сделать новый заказ в любое время:
+
+[Перейти в аккаунт]({{ client_area_url }})
+
+{{ company.name }}
+MD],
+    'admin.cancel_requested' => ['{{ client.name }} хочет отменить {{ service.product }}', <<<'MD'
+{{ client.name }} просит отменить **{{ cancellation.service }}** (услуга № {{ service.id }}).
+
+Когда: **{{ cancellation.when }}**
+
+Причина:
+
+{{ cancellation.reason }}
+
+Услуга работает, пока вы её не завершите.
+
+[Открыть услугу]({{ admin_url }})
+MD],
     'ticket.opened' => ['[Тикет № {{ ticket.number }}] {{ ticket.subject }}', <<<'MD'
 Здравствуйте, {{ client.first_name }}!
 

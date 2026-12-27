@@ -26,6 +26,20 @@ the next renewal date. Staff can change any service's plan from its page, with o
 The same rules apply when clients add or remove extras with [resource options](resource-options.md). **Settings →
 General → Billing → Clients can add and remove resources** turns that on or off for all clients.
 
+## Cancelling a service
+
+Clients see **Cancel this service** on the page of an active or suspended service. They choose the end of the paid
+period or now, and can say why. From then on the service gets no new renewal invoices, and its renewal invoice is
+cancelled if it is not due yet and bills nothing else. The client can take the request back at any time before the
+service ends.
+
+You get an email and an item under **Needs your attention**. **Services → Cancellation requests** lists them, and the
+service page has the buttons: **Confirm** a request for the end of the period (it comes back to you on that day), **End
+the service**, or **Decline** with a message to the client. Nothing is removed from a server until a staff member ends
+the service. Nothing is refunded by itself; make a credit note or a refund on the invoice if you want to give money back.
+
+**Settings → General → Billing → Clients can ask to cancel a service** turns this off.
+
 ## Knowledge base, announcements and network status
 
 All three are under **Support** in the admin area.

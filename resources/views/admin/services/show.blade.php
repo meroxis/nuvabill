@@ -19,6 +19,8 @@
         <div class="flash" data-tone="warn"><span>{{ __('Suspended :date: :reason', ['date' => $service->suspended_at?->translatedFormat('d M Y'), 'reason' => $service->suspension_reason]) }}</span></div>
     @endif
 
+    @include('admin.services.partials.cancellation')
+
     <section class="card">
         <div class="card-header">
             <h2>{{ $hasModule ? __('Server actions') : __('Status') }}</h2>

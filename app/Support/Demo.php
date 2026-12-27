@@ -116,6 +116,7 @@ class Demo
         'admin.services.staff-action',
         'admin.servers.*',
         'admin.services.module',
+        'admin.cancellations.terminate',
         'admin.services.change-plan',
         'admin.services.change-plan.destroy',
         'admin.kb.settings',

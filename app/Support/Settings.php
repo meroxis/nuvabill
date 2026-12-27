@@ -33,6 +33,8 @@ class Settings
         'billing.plan_changes' => true,
         // Clients add and remove extras (resource options) on their services and pay for the days left.
         'billing.resource_changes' => true,
+        // Clients ask to cancel a service from its page; staff end it.
+        'billing.cancellations' => true,
         // Payment gateway slugs in the order clients see them. Gateways not listed come last, by name.
         'billing.gateway_order' => [],
         // Knowledge base, announcements and the network status page. Servers are checked every 5 minutes.

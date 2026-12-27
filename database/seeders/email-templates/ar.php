@@ -257,6 +257,58 @@ MD],
 
 {{ company.name }}
 MD],
+    'service.cancel_requested' => ['استلمنا طلبك لإلغاء {{ service.product }}', <<<'MD'
+مرحبًا {{ client.first_name }}،
+
+طلبت منا إلغاء **{{ cancellation.service }}**.
+
+الموعد: **{{ cancellation.when }}**
+
+لن تتجدد الخدمة بعد الآن. احفظ نسخة من ملفاتك ورسائلك قبل انتهائها، لأنها تُحذف معها.
+
+غيّرت رأيك، أو لم تكن أنت؟ يمكنك سحب الطلب حتى تنتهي الخدمة:
+
+[افتح خدمتك]({{ service.url }})
+
+{{ company.name }}
+MD],
+    'service.cancel_declined' => ['بخصوص طلبك لإلغاء {{ service.product }}', <<<'MD'
+مرحبًا {{ client.first_name }}،
+
+لم نلغِ **{{ cancellation.service }}**. تبقى الخدمة وتتجدد كما في السابق.
+
+رسالتنا إليك:
+
+{{ cancellation.reply }}
+
+[افتح خدمتك]({{ service.url }})
+
+{{ company.name }}
+MD],
+    'service.cancelled' => ['تم إلغاء {{ service.product }}', <<<'MD'
+مرحبًا {{ client.first_name }}،
+
+كما طلبت، تم إلغاء **{{ cancellation.service }}**. لن تتجدد بعد الآن.
+
+شكرًا لأنك كنت معنا. يمكنك الطلب من جديد في أي وقت:
+
+[انتقل إلى حسابك]({{ client_area_url }})
+
+{{ company.name }}
+MD],
+    'admin.cancel_requested' => ['{{ client.name }} يريد إلغاء {{ service.product }}', <<<'MD'
+طلب {{ client.name }} إلغاء **{{ cancellation.service }}** (الخدمة #{{ service.id }}).
+
+الموعد: **{{ cancellation.when }}**
+
+السبب:
+
+{{ cancellation.reason }}
+
+تستمر الخدمة في العمل حتى تنهيها أنت.
+
+[افتح الخدمة]({{ admin_url }})
+MD],
     'ticket.opened' => ['[التذكرة #{{ ticket.number }}] {{ ticket.subject }}', <<<'MD'
 مرحبًا {{ client.first_name }}،
 

@@ -23,6 +23,10 @@
         <div class="flash" data-tone="info"><span>{{ $service->invoiceItems->contains(fn ($item) => $item->invoice?->status === \App\Enums\InvoiceStatus::Paid) ? __('We received your payment and are setting up this service. If it takes long, open a ticket.') : __('This service is being set up. It starts as soon as the first invoice is paid.') }}</span></div>
     @endif
 
+    @if (! empty($cancellation))
+        <div class="flash" data-tone="info"><span>{{ $cancellation->isAtPeriodEnd() && $cancellation->ends_on ? __('You asked to cancel this service. It ends on :date and does not renew.', ['date' => $cancellation->ends_on->translatedFormat('d M Y')]) : __('You asked to cancel this service. Our team will end it soon.') }} <a href="{{ route('client.services.cancel', $service) }}">{{ __('Details') }}</a></span></div>
+    @endif
+
     @if ($panel)
         {{-- serverPanel is the whole panel array; older panel views read panel, actions and result. --}}
         @include($panel['view'], ['service' => $service, 'panel' => $panel['data'], 'actions' => $panel['actions'], 'result' => session('panel_result'), 'serverPanel' => $panel])
@@ -54,7 +58,7 @@
                     @endif
                 @endif
                 <dt>{{ __('Billing') }}</dt><dd>{{ money($service->renewalTotal() ?: $service->first_payment_amount, $service->currency) }} · {{ $service->billing_cycle->label() }}</dd>
-                <dt>{{ __('Next payment') }}</dt><dd>{{ $service->next_due_date?->translatedFormat('d M Y') ?? '—' }}</dd>
+                <dt>{{ __('Next payment') }}</dt><dd>{{ empty($cancellation) ? ($service->next_due_date?->translatedFormat('d M Y') ?? '—') : '—' }}</dd>
                 <dt>{{ __('Since') }}</dt><dd>{{ $service->registration_date->translatedFormat('d M Y') }}</dd>
                 @foreach ($service->addons->where('status', \App\Models\ServiceAddon::STATUS_ACTIVE) as $addon)
                     <dt>{{ __('Add-on') }}</dt><dd>{{ $addon->name }}@if ($addon->recurring_amount) · {{ money($addon->recurring_amount, $service->currency) }}@endif</dd>
@@ -84,6 +88,9 @@
                 <p class="muted" style="margin:0">{{ __('No invoices yet.') }}</p>
             @endforelse
             <a class="btn btn-sm" href="{{ route('client.tickets.create', ['service' => $service->id]) }}">{{ __('Get help with this service') }}</a>
+            @if (empty($cancellation) && ! empty($canCancel))
+                <a class="btn btn-sm btn-ghost" href="{{ route('client.services.cancel', $service) }}">{{ __('Cancel this service') }}</a>
+            @endif
         </aside>
     </div>
 @endsection

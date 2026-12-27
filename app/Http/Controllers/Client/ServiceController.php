@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Client;
 
 use App\Billing\PlanChanges;
+use App\Billing\ServiceCancellations;
 use App\Contracts\HasPanelSections;
 use App\Enums\InvoiceStatus;
 use App\Enums\ServiceStatus;
@@ -44,11 +45,14 @@ class ServiceController extends Controller
             'invoiceItems.invoice',
         ]);
         $changes = app(PlanChanges::class);
+        $cancellations = app(ServiceCancellations::class);
         $panel = $provisioner->serverPanel($service, ClientContext::fromRequest($request, $service));
 
         return view('theme::client.services.show', [
             'service' => $service,
             'canChangePlan' => $changes->enabled() && $service->status === ServiceStatus::Active && $changes->targets($service)->isNotEmpty(),
+            'cancellation' => $cancellations->liveFor($service),
+            'canCancel' => $cancellations->enabled() && $cancellations->canRequest($service),
             'pendingChange' => $changes->enabled() ? $changes->pendingFor($service) : null,
             // A server panel with sections has its own sign-in button in its header.
             'canLogin' => ! isset($panel['sections']) && filled($service->product->server_module) && $service->server !== null && $service->username !== null && $provisioner->hasLoginLink($service),

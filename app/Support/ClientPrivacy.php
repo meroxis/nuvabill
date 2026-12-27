@@ -11,6 +11,7 @@ use App\Enums\ServiceStatus;
 use App\Extensions\ExtensionManager;
 use App\Models\ActivityLog;
 use App\Models\Admin;
+use App\Models\CancellationRequest;
 use App\Models\Client;
 use App\Models\ImportMapping;
 use App\Models\Invoice;
@@ -43,7 +44,7 @@ class ClientPrivacy
     private const CLIENT_ACTIVITY = [
         'order.placed', 'payment_method.saved', 'payment_method.removed', 'ticket.opened', 'ticket.replied', 'ticket.closed',
         'wallet.top_up', 'quote.accepted', 'quote.declined', 'domain.nameservers', 'domain.auto_renew',
-        'affiliate.joined', 'affiliate.withdrawn',
+        'affiliate.joined', 'affiliate.withdrawn', 'service.cancel_requested', 'service.cancel_withdrawn',
     ];
 
     public function __construct(private ExtensionManager $extensions) {}
@@ -66,7 +67,7 @@ class ClientPrivacy
         $support = $may('support.manage');
 
         $client->load([
-            'services.product', 'domains', 'tickets.department', 'socialAccounts', 'passkeys',
+            'services.product', 'services.cancellationRequests', 'domains', 'tickets.department', 'socialAccounts', 'passkeys',
             ...($billing ? ['invoices.items', 'invoices.transactions', 'invoices.creditNotes', 'quotes.items', 'creditTransactions', 'paymentMethods'] : []),
             ...($orders ? ['orders'] : []),
             ...($support ? ['tickets.replies.attachments'] : []),
@@ -115,6 +116,13 @@ class ClientPrivacy
                 'currency' => $service->currency,
                 'registration_date' => $service->registration_date?->toDateString(),
                 'next_due_date' => $service->next_due_date?->toDateString(),
+                'cancellation_requests' => $service->cancellationRequests->map(fn (CancellationRequest $request): array => [
+                    'status' => $request->status->value,
+                    'ends_on' => $request->ends_on?->toDateString(),
+                    'reason' => $request->reason,
+                    'reply' => $request->staff_reply,
+                    'date' => $date($request->created_at),
+                ])->all(),
             ])->all(),
             'domains' => $client->domains->map(fn ($domain): array => [
                 'name' => $domain->name,
@@ -293,6 +301,7 @@ class ClientPrivacy
             Order::query()->where('client_id', $client->id)->update(['ip_address' => null, 'notes' => null]);
             // What the client typed in server module order fields (SSH keys, hostnames).
             Service::query()->where('client_id', $client->id)->update(['order_fields' => null]);
+            CancellationRequest::query()->where('client_id', $client->id)->update(['reason' => null, 'staff_reply' => null]);
             // Another run of an import from the old system would otherwise put the personal data back.
             ImportMapping::markClientErased($client->id);
 

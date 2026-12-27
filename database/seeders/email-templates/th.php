@@ -257,6 +257,58 @@ MD],
 
 {{ company.name }}
 MD],
+    'service.cancel_requested' => ['เราได้รับคำขอยกเลิก {{ service.product }} ของคุณแล้ว', <<<'MD'
+สวัสดี {{ client.first_name }}
+
+คุณขอให้เรายกเลิก **{{ cancellation.service }}**
+
+เมื่อใด: **{{ cancellation.when }}**
+
+บริการจะไม่ต่ออายุอีก โปรดสำรองไฟล์และอีเมลก่อนสิ้นสุด เพราะจะถูกลบไปพร้อมกับบริการ
+
+เปลี่ยนใจ หรือไม่ใช่คุณที่ขอ? คุณถอนคำขอได้จนกว่าบริการจะสิ้นสุด:
+
+[เปิดบริการของคุณ]({{ service.url }})
+
+{{ company.name }}
+MD],
+    'service.cancel_declined' => ['เกี่ยวกับคำขอยกเลิก {{ service.product }} ของคุณ', <<<'MD'
+สวัสดี {{ client.first_name }}
+
+เราไม่ได้ยกเลิก **{{ cancellation.service }}** บริการยังคงอยู่และจะต่ออายุตามเดิม
+
+ข้อความจากเราถึงคุณ:
+
+{{ cancellation.reply }}
+
+[เปิดบริการของคุณ]({{ service.url }})
+
+{{ company.name }}
+MD],
+    'service.cancelled' => ['ยกเลิก {{ service.product }} แล้ว', <<<'MD'
+สวัสดี {{ client.first_name }}
+
+ตามที่คุณขอ **{{ cancellation.service }}** ถูกยกเลิกแล้ว และจะไม่ต่ออายุอีก
+
+ขอบคุณที่ใช้บริการกับเรา คุณสั่งซื้อใหม่ได้ทุกเมื่อ:
+
+[ไปที่บัญชีของคุณ]({{ client_area_url }})
+
+{{ company.name }}
+MD],
+    'admin.cancel_requested' => ['{{ client.name }} ต้องการยกเลิก {{ service.product }}', <<<'MD'
+{{ client.name }} ขอยกเลิก **{{ cancellation.service }}** (บริการ #{{ service.id }})
+
+เมื่อใด: **{{ cancellation.when }}**
+
+เหตุผล:
+
+{{ cancellation.reason }}
+
+บริการยังทำงานต่อไปจนกว่าคุณจะยุติ
+
+[เปิดบริการ]({{ admin_url }})
+MD],
     'ticket.opened' => ['[ทิกเก็ต #{{ ticket.number }}] {{ ticket.subject }}', <<<'MD'
 สวัสดี {{ client.first_name }}
 
